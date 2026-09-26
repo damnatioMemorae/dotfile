@@ -103,6 +103,8 @@ alias yayfind='$aurhelper -Slq | fzf --border-label="yay" --multi --preview "$au
 alias pacfind='pacman -Slq | fzf --border-label="pacman" --multi --preview "pacman -Si {1}" | xargs -ro sudo pacman -S'
 alias  rmfind='pacman -Qq | fzf --border-label="remove" --multi --preview "pacman -Qi {1}" | xargs -ro sudo pacman -Rns'
 
+alias gpg-encrypt='gpg --symmetric --cipher-algo AES256 --s2k-mode 3 --s2k-digest-algo SHA512 --s2k-count 65011712'
+
 alias nvz='nvim ~/.config/.zshrc'
 alias fzf='fzf -m --preview="bat --color=always {}"'
 
