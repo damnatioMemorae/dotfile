@@ -35,7 +35,7 @@ end
 local function linq(prefix)
         local function step(acc)
                 return function(link)
-                        unless(link == nil)(acc)
+                        when(link == nil)(acc)
                         hlDynLink(concat "" (prefix)(link[1]))(link[2])
                         return step(fold { acc, link })
                 end
@@ -47,7 +47,7 @@ end
 local function _linq(link)
         local function step(acc)
                 return function(name)
-                        unless(name == nil)(acc)
+                        when(name == nil)(acc)
                         hlDynLink(name)(concat "" (link) "")
                         return step(fold { acc, name })
                 end
@@ -75,9 +75,8 @@ end
 ---@return fun(opt: any)
 local function option(scope)
         return function(opt)
-                if opt then
-                        vim[scope][opt[1]] = opt[2]
-                end
+                unless(opt)()
+                vim[scope][opt[1]] = opt[2]
         end
 end
 
@@ -86,10 +85,10 @@ end
 ---@return fun(value: Opt)
 local function optq(scope)
         local function step(acc)
-                return function(value)
-                        unless(value == nil)(acc)
-                        option(scope) { value[1], value[2] }
-                        return step(fold { acc, value })
+                return function(opt)
+                        when(opt == nil)(acc)
+                        option(scope) { opt[1], opt[2] }
+                        return step(fold { acc, opt })
                 end
         end
         return step {}
@@ -142,8 +141,8 @@ local function keymapq(keymap)
                 auq "FileType" {
                         desc     = "User: plugin filetype-keymap",
                         pattern  = keymap.ft,
-                        callback = function(args)
-                                opts.buf = args.buf
+                        callback = function(ctx)
+                                opts.buf = ctx.buf
                                 set(mode, lhs, rhs, opts)
                         end,
                 }
@@ -154,7 +153,7 @@ end
 local function kq()
         local function step(acc)
                 return function(km)
-                        unless(km == nil)(acc)
+                        when(km == nil)(acc)
                         keymapq(km)
                         return step(fold { acc, km })
                 end
@@ -219,7 +218,7 @@ end
 local function req(dir)
         local function step(acc)
                 return function(modname)
-                        unless(modname == nil)(acc)
+                        when(modname == nil)(acc)
                         lazyReq(concat "." (dir)(modname[1] or modname)) { modname[2], modname[3] }
                         return step(fold { acc, modname })
                 end

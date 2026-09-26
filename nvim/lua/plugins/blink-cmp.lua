@@ -1,6 +1,10 @@
 local snippets   = {}
 -- local snippets   = { preset = "luasnip" }
-local cmdline    = { enabled = false, completion = { menu = { auto_show = true } } }
+local cmdline    = {
+        enabled    = false,
+        sources    = { "partial_completion" },
+        completion = { menu = { auto_show = true } },
+}
 local completion = {
         keyword       = { range = "full" },
         accept        = { auto_brackets = { enabled = true } },
@@ -31,13 +35,7 @@ local completion = {
                 scrolloff          = 4,
                 scrollbar          = false,
                 direction_priority = { "s", "n" },
-                auto_show          = function()
-                        if vim.bo.filetype == "dropbar_menu_fzf" then
-                                return false
-                        else
-                                return true
-                        end
-                end,
+                auto_show          = vim.bo.filetype == "dropbar_menu_fzf" and false or true,
                 draw               = {
                         gap        = 0,
                         align_to   = "kind_icon",
@@ -155,33 +153,25 @@ local sources    = {
 }
 local keymap     = {
         preset        = "none",
-        ["<M-j>"]     = { "scroll_signature_down", "scroll_documentation_down" },
-        ["<M-k>"]     = { "scroll_signature_up", "scroll_documentation_up" },
-        ["<C-j>"]     = { "select_next", "fallback" },
-        ["<C-k>"]     = { "select_prev", "fallback" },
-        ["<C-Down>"]  = { "select_next", "fallback" },
-        ["<C-Up>"]    = { "select_prev", "fallback" },
         ["<Down>"]    = { "select_next", "fallback" },
         ["<Up>"]      = { "select_prev", "fallback" },
-        ["<C-c>"]     = { function(cmp) if cmp.is_menu_visible() then cmp.hide() else cmp.show() end end },
+        ["<M-j>"]     = { "scroll_signature_down", "scroll_documentation_down" },
+        ["<M-k>"]     = { "scroll_signature_up", "scroll_documentation_up" },
         ["<C-l>"]     = { "snippet_forward" },
         ["<C-h>"]     = { "snippet_backward" },
-        ["<C-s>"]     = { "show_signature", "hide_signature" },
-        ["<Tab>"]     = { "snippet_forward", "select_next" },
-        ["<S-Tab>"]   = { "snippet_backward", "select_prev" },
         ["<CR>"]      = { "accept", "fallback" },
+        ["<C-s>"]     = { "show_signature", "hide_signature" },
+        ["<C-c>"]     = { function(cmp) return cmp.is_menu_visible() and cmp.hide() or cmp.show() end },
+        ["<M-Space>"] = { function(cmp) return cmp.is_menu_visible and cmp.accept { index = 1 } or cmp.show() end },
         ["<C-Space>"] = {
                 function(cmp)
-                        if cmp.snipper_active then
-                                cmp.snippet_forward()
-                        else
-                                if cmp.is_menu_visible() then
-                                        cmp.accept()
-                                        cmp.hide()
-                                else
-                                        cmp.show()
-                                end
+                        if cmp.snipper_active then return cmp.snippet_forward() end
+                        if cmp.is_menu_visible() then
+                                cmp.accept()
+                                cmp.hide()
+                                return
                         end
+                        cmp.show()
                 end,
         },
 }
@@ -190,17 +180,6 @@ local signature  = {
         enabled = true,
         trigger = { enabled = false, show_on_keyword = false, show_on_insert = false },
         window  = { direction_priority = { "n", "s" }, scrollbar = false, show_documentation = false },
-}
-
-local opts = {
-        snippets   = snippets,
-        cmdline    = cmdline,
-        completion = completion,
-        fuzzy      = fuzzy,
-        sources    = sources,
-        keymap     = keymap,
-        appearance = appearance,
-        signature  = signature,
 }
 
 linq
@@ -252,6 +231,15 @@ return {
         event        = { "InsertEnter", "CmdLineEnter" },
         dependencies = { "saghen/blink.lib", "niuiic/blink-cmp-rg.nvim" },
         build        = function() require "blink.cmp".download():wait(60000) end,
-        opts         = opts,
+        opts         = {
+                snippets   = snippets,
+                cmdline    = cmdline,
+                completion = completion,
+                fuzzy      = fuzzy,
+                sources    = sources,
+                keymap     = keymap,
+                appearance = appearance,
+                signature  = signature,
+        },
         opts_extend  = { "sources.default", "sources.completion.enabled_provider" },
 }

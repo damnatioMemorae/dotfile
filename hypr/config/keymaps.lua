@@ -82,10 +82,10 @@ bind { "<D-x>", dsp.workspace.toggle_special "minimize" }
 
 ---- RESIZE WINDOW -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-bind { "<D-A-h>", dsp.window.resize { x = -10, y = 0, relative = true }, { locked = true, repeating = true } }
-bind { "<D-A-j>", dsp.window.resize { x = 0, y = -10, relative = true }, { locked = true, repeating = true } }
-bind { "<D-A-k>", dsp.window.resize { x = 0, y = 10, relative = true }, { locked = true, repeating = true } }
-bind { "<D-A-l>", dsp.window.resize { x = 10, y = 0, relative = true }, { locked = true, repeating = true } }
+bind { "<D-A-left>", dsp.window.resize { x = -10, y = 0, relative = true }, { locked = true, repeating = true } }
+bind { "<D-A-down>", dsp.window.resize { x = 0, y = -10, relative = true }, { locked = true, repeating = true } }
+bind { "<D-A-up>", dsp.window.resize { x = 0, y = 10, relative = true }, { locked = true, repeating = true } }
+bind { "<D-A-right>", dsp.window.resize { x = 10, y = 0, relative = true }, { locked = true, repeating = true } }
 
 ---- MOVE FOCUS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -111,10 +111,10 @@ bind { "<D-9>", dsp.focus { workspace = 9 }, { locked = true, repeating = true }
 
 ---- MOVE WINDOW ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
--- bind { "<D-left>", dsp.window.move { workspace = "-1" }, { locked = true, repeating = true } }
--- bind { "<D-right>", dsp.window.move { workspace = "+1" }, { locked = true, repeating = true } }
--- bind { "<D-C-left>", dsp.window.move { workspace = "-1", follow = false } }
--- bind { "<D-C-right>", dsp.window.move { workspace = "+1", follow = false } }
+bind { "<D-A-h>", dsp.window.move { workspace = "-1" }, { locked = true, repeating = true } }
+bind { "<D-A-l>", dsp.window.move { workspace = "+1" }, { locked = true, repeating = true } }
+bind { "<D-C-h>", dsp.window.move { workspace = "-1", follow = false } }
+bind { "<D-C-l>", dsp.window.move { workspace = "+1", follow = false } }
 
 -- bind { "<D-C-h>", function()
 --         if hy3 then return hl.dispatch(hy3.move_window "left") end
@@ -153,18 +153,18 @@ bind { "<D-A-9>", dsp.window.move { workspace = 9 }, { locked = true, repeating 
 -- bind { "<D-k>", function()
 --         if hy3 then return hl.dispatch(hy3.make_group "h") end
 -- end }
--- bind { "<D-g>", function()
---         if hy3 then return hl.dispatch(hy3.change_group "toggletab") end
---         return hl.dispatch(dsp.group.toggle())
--- end }
--- bind { "<D-left>", function()
---         if hy3 then return hl.dispatch(hy3.focus_tab { direction = "left", wrap = true }) end
---         return hl.dispatch(dsp.group.prev())
--- end, { locked = true, repeating = true } }
--- bind { "<D-right>", function()
---         if hy3 then return hl.dispatch(hy3.focus_tab { direction = "right", wrap = true }) end
---         return hl.dispatch(dsp.group.next())
--- end, { locked = true, repeating = true } }
+bind { "<D-g>", function()
+        -- if hy3 then return hl.dispatch(hy3.change_group "toggletab") end
+        return hl.dispatch(dsp.group.toggle())
+end }
+bind { "<D-left>", function()
+        -- if hy3 then return hl.dispatch(hy3.focus_tab { direction = "left", wrap = true }) end
+        return hl.dispatch(dsp.group.prev())
+end, { locked = true, repeating = true } }
+bind { "<D-right>", function()
+        -- if hy3 then return hl.dispatch(hy3.focus_tab { direction = "right", wrap = true }) end
+        return hl.dispatch(dsp.group.next())
+end, { locked = true, repeating = true } }
 
 ---- MISC ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -173,10 +173,10 @@ end
 messages.set_pos = function(tgt)
         orig_set_pos(tgt)
         match(tgt) {
-                pager  = function() overridePagerWin() end,
-                dialog = function() overrideDialogWin() end,
-                msg    = function() overrideMsgWin() end,
-                _      = function() overrideMsgWin() end,
+                pager  = overridePagerWin,
+                dialog = overrideDialogWin,
+                msg    = overrideMsgWin,
+                _      = overrideMsgWin,
         }
 end
 

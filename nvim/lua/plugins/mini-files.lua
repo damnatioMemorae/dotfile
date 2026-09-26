@@ -1,14 +1,3 @@
-linq
-"MiniFiles"
-    { "TitleFocused", "Directory" }
-    { "Title", "Directory" }
-    { "Normal", "Normal" }
-    { "Border", "Normal" }
-    { "BorderModified", "Normal" }
-    { "CursorLine", "Visual" }
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local o      = vim.o
 local v      = vim.v
 local fn     = vim.fn
@@ -18,15 +7,17 @@ local api    = vim.api
 local cmd    = vim.cmd
 local levels = vim.log.levels
 
-local kinds = Icon.Kinds
-local send  = require "functions.nano-plugins".teleSend "file"
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local border_width  = 1
 local show_dotfiles = true
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+linq
+"MiniFiles"
+    { "TitleFocused", "Directory" }
+    { "Title", "Directory" }
+    { "Normal", "Normal" }
+    { "Border", "Normal" }
+    { "BorderModified", "Normal" }
+    { "CursorLine", "Visual" }
 
 local function open()
         if not require "mini.files".close() then
@@ -76,7 +67,7 @@ local function uiOpen()
         ui.open(require "mini.files".get_fs_entry().path)
 end
 local function prefix(fsEntry)
-        local icon_dir = kinds.Folder .. " "
+        local icon_dir = Icon.kinds.Folder .. " "
         if fsEntry.fs_type == "directory" then
                 return icon_dir, "MiniFilesDirectory"
         end
@@ -88,36 +79,27 @@ end
 local function layout(args, width, height)
         local state   = require "mini.files".get_explorer_state() or {}
         local win_ids = vim.tbl_map(function(t) return t.win_id end, state.windows or {})
-
         local function idx(winId)
                 for i, id in ipairs(win_ids) do
-                        if id == winId then
-                                return i
-                        end
+                        if id == winId then return i end
                 end
         end
-
         local widths          = { width, width }
         local this_win_idx    = idx(args.data.win_id)
         local focused_win_idx = idx(api.nvim_get_current_win())
         local idx_offset      = this_win_idx - focused_win_idx
-
-        local i          = math.abs(idx_offset) + 1
-        local win_config = api.nvim_win_get_config(args.data.win_id)
-        win_config.width = i <= #widths and widths[i] or widths[#widths]
-
+        local i               = math.abs(idx_offset) + 1
+        local win_config      = api.nvim_win_get_config(args.data.win_id)
+        win_config.width      = i <= #widths and widths[i] or widths[#widths]
         if this_win_idx and focused_win_idx then
                 local offset = 0
                 for j = 1, math.abs(idx_offset), 1 do
                         local w          = widths[j] or widths[#widths]
                         local offset_new = 0.5 * (w + win_config.width)
-                        if idx_offset > 0 then
-                                offset = offset + offset_new + border_width
-                        else
-                                offset = offset - offset_new
-                        end
+                        offset           = idx_offset > 0
+                            and offset + offset_new + border_width
+                            or offset - offset_new
                 end
-
                 win_config.height   = idx_offset == 0 and height or height
                 win_config.row      = math.floor(0.5 * (o.lines - win_config.height))
                 win_config.col      = math.floor(0.5 * (o.columns - win_config.width - win_config.width) + offset)
@@ -139,14 +121,15 @@ auq "User" { -- MARKS
                 setMark("t", fn.stdpath "data" .. "/mini.files/trash", "Trash directory")
                 setMark("l", fn.stdpath "data" .. "/lazy",             "Lazy directory")
                 setMark("h", fn.expand "~/.config/hypr",               "Hypr directory")
+                setMark("h", "~",                                      "Home directory")
                 setMark("~", "~",                                      "Home directory")
         end,
 }
 auq "User" { -- BORDER
         pattern  = "MiniFilesWindowOpen",
-        callback = function(args)
-                local win_id = args.data.win_id
-                local config = api.nvim_win_get_config(args.data.win_id)
+        callback = function(ctx)
+                local win_id = ctx.data.win_id
+                local config = api.nvim_win_get_config(ctx.data.win_id)
                 local border = match(border_width) {
                         [1] = Border.Default.Normal,
                         _   = Border.Default.None,
@@ -157,7 +140,7 @@ auq "User" { -- BORDER
 }
 auq "User" { -- LAYOUT
         pattern  = "MiniFilesWindowUpdate",
-        callback = function(args) layout(args, 60, 30) end,
+        callback = function(ctx) layout(ctx, 60, 30) end,
 }
 auq "User" { -- CONFIRM
         pattern  = "MiniFilesExplorerClose",
@@ -165,8 +148,8 @@ auq "User" { -- CONFIRM
 }
 auq "User" { -- KEYMAPS
         pattern  = "MiniFilesBufferCreate",
-        callback = function(args)
-                local buf = args.data.buf_id
+        callback = function(ctx)
+                local buf = ctx.data.buf_id
                 local lhs = "<leader>"
                 mapSplit(buf, "<M-s>", "belowright horizontal")
                 mapSplit(buf, "<M-v>", "belowright vertical")
@@ -182,13 +165,13 @@ auq "User" { -- KEYMAPS
                     { "<Left>", "<Left>", buf = buf, desc = "Move Left" }
                     { "<Right>", "<Right>", buf = buf, desc = "Move Right" }
                     { "S", function()
-                            send((require "mini.files".get_fs_entry() or {}).path)
+                            require "functions.nano-plugins"
+                                .teleSend "file" ((require "mini.files".get_fs_entry() or {}).path)
                     end, mode = { "n", "x" }, buf = buf, desc = "Telegram send" }
         end,
 }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 return {
         "nvim-mini/mini.files",
         keys   = { { "<leader>e", open }, { "<leader>E", current } },

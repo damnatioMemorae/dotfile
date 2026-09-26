@@ -127,6 +127,10 @@ alias quit-programming='sudo rm -rf /*'
 alias btkb='systemctl --user restart kanata.service'
 alias mkdir='mkdir -p'
 
+yt() {
+        yt-dlp --cookies-from-browser "$1" -t mp4 "$2"
+}
+
 repo() {
         git init
         git add --all
@@ -178,6 +182,18 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu-no
 zstyle ':fzf-tab:complete:cd*' fzf-preview 'ls --color $realpath'
 
+# if [[ -n "$ZSH_DEBUGRC" ]]; then
+#         zprof
+# fi
+
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+source <(fzf --zsh)
+source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
+source "$ZSH"/oh-my-zsh.sh
+
+eval "$(zoxide init zsh)"
+eval "$(zoxide init --cmd cd zsh)"
+
 bindkey -s "^p" 'yayfind \n'
 bindkey -s "^z" 'zi \n'
 bindkey -s "^h" 'cd \n'
@@ -192,18 +208,6 @@ bindkey -s "^[b" 'btm \n'
 bindkey -s "^[z" 'sz \n'
 bindkey -s "^[t" 'tmux attach \n'
 bindkey -s "^[u" 'up \n'
-
-# if [[ -n "$ZSH_DEBUGRC" ]]; then
-#         zprof
-# fi
-
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-source <(fzf --zsh)
-source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
-source "$ZSH"/oh-my-zsh.sh
-
-eval "$(zoxide init zsh)"
-eval "$(zoxide init --cmd cd zsh)"
 
 if [ -z "$DISPLAY" ] && [ "$XDG_VTNR" -eq 1 ]; then
         mkdir -p ~/.cache

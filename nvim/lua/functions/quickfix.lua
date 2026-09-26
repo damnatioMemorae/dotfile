@@ -8,6 +8,7 @@ local iter = vim.iter
 g.mode     = "c"
 
 local p = require "utils.functional".predicates
+local T = require "utils.functional".matching.thunk
 
 ---- HIGHLIGHTS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -20,8 +21,6 @@ linq
 ---- TEXT ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local ns = api.nvim_create_namespace "QfList"
-
-api.nvim_set_hl(0, "QfMatch", { link = "Removed", default = true })
 
 local type_hilights = {
         E     = "DiagnosticSignError",
@@ -43,37 +42,30 @@ local function getLines(ttt)
         return lines
 end
 local function shortPath(path)
-        local sep    = string.sub(package.config, 1, 1);
-        local as_raw = { "nvim$" };
-        local fmod   = curry(fn.fnamemodify, 2)(path)
-        local name   = match(fmod ":.") {
-                [p.self] = function() return fmod ":~" end,
-                _        = function(_) return _ end,
+        local sep       = string.sub(package.config, 1, 1)
+        local as_raw    = { "nvim$" }
+        local fmod      = curry(fn.fnamemodify, 2)(path)
+        local name      = match(fmod ":.") {
+                [p.self] = T(fmod, ":~"),
+                _        = T(),
         }
-        local function isRaw(str)
+        local is_raw    = function(str)
                 for _, pattern in ipairs(as_raw) do
-                        if string.match(str, pattern) then
-                                return true;
-                        end
+                        if string.match(str, pattern) then return true end
                 end
-                return false;
+                return false
         end
-        local parts     = vim.split(name, sep, { trimempty = true });
+        local parts     = vim.split(name, sep, { trimempty = true })
         local shortened = iter(parts)
             :enumerate()
-            :map(function(_p, part)
+            :map(function(i, part)
                     return guard {
-                            isRaw(part) or _p == 1 or _p == #parts, function()
-                            return part
-                    end,
-                            string.match(part, "^%."), function()
-                            return fn.strcharpart(part, 0, 2)
-                    end, function()
-                            return fn.strcharpart(part, 0, 1)
-                    end }
+                            is_raw(part) or i == 1 or i == #parts, T(part),
+                            string.match(part, "^%."), T(fn.strcharpart, part, 0, 2),
+                            T(fn.strcharpart, part, 0, 1) }
             end)
             :totable()
-        return table.concat(shortened, sep);
+        return table.concat(shortened, sep)
 end
 local function applyHighlights(bufnr, ttt)
         api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
@@ -88,8 +80,8 @@ end
 o.quickfixtextfunc = function(info)
         local what = { id = info.id, items = 1, qfbufnr = 1 }
         local list = match(info.quickfix) {
-                [1] = function() return fn.getqflist(what) end,
-                _   = function() return fn.getloclist(info.winid, what) end,
+                [1] = T(fn.getqflist, what),
+                _   = T(fn.getloclist, info.winid, what),
         }
         local prep = function(_)
                 local hl      = type_hilights[_.type]
@@ -97,10 +89,11 @@ o.quickfixtextfunc = function(info)
                 local text    = _.text:gsub("^%s+", "")
                 local lnum    = _.lnum > 0 and _.lnum .. ":" or ""
                 local prefix  = _.type ~= "" and _.type .. ":" or ""
+                local current = api.nvim_get_current_buf
                 local bufname = fn.bufname(_.bufnr)
                 local fname   = _.lnum > 0 and match(_.bufnr) {
-                        [2] = function() return { "[" .. shortPath(bufname) .. "]:", "Special" } end,
-                        _   = function() return { shortPath(bufname) .. ":", type_hilights[_.type] or "QfFilename" } end,
+                        [current()] = { "[" .. shortPath(bufname) .. "]:", "Special" },
+                        _           = { shortPath(bufname) .. ":", type_hilights[_.type] or "QfFilename" },
                 } or nil
                 return {
                         { prefix, hl },
@@ -121,41 +114,28 @@ end
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local older  = function() pcmd("noautocmd silent! " .. "colder")("noautocmd silent! " .. "lolder") end
-local newer  = function() pcmd("noautocmd silent! " .. "cnewer")("noautocmd silent! " .. "lnewer") end
-local remove = function() cmd(g.mode .. "expr []") end
-local first  = function()
-        pcmd "lfirst" "cfirst"
-        cmd "normal! zv"
-        cmd "wincmd p"
+local prefix = "silent " .. g.mode
+local jump   = function(dir)
+        return function()
+                pcmd("l" .. dir)("c" .. dir)
+                cmd "normal! zv"
+                cmd "wincmd p"
+        end
 end
-local last   = function()
-        pcmd "llast" "clast"
-        cmd "normal! zv"
-        cmd "wincmd p"
-end
-local prev   = function()
-        pcmd(g.mode .. "prev")(g.mode .. "last")
-        cmd "normal! zv"
-end
-local next   = function()
-        pcmd(g.mode .. "next")(g.mode .. "first")
-        cmd "normal! zv"
-end
-local fprev  = function()
-        pcmd(g.mode .. "Nfile")(g.mode .. "last")
-        cmd "normal! zv"
-end
-local fnext  = function()
-        pcmd(g.mode .. "nfile")(g.mode .. "first")
-        cmd "normal! zv"
+local item   = function(what)
+        return function(fallback)
+                return function()
+                        pcmd(prefix .. what)(prefix .. fallback)
+                        cmd "normal! zv"
+                end
+        end
 end
 local toggle = function(key, h, w)
         local function perc(_) return function(__) return math.floor(o[_] * __ * 0.01) end end
         return function()
                 local split    = match(key) {
-                        [p.lower] = function() return { "", "resize " .. perc "lines" (h or 50) } end,
-                        [p.upper] = function() return { "wincmd L", "vertical resize " .. perc "columns" (w or 50) } end,
+                        [p.lower] = { "", "resize " .. perc "lines" (h or 50) },
+                        [p.upper] = { "wincmd L", "vertical resize " .. perc "columns" (w or 50) },
                 }
                 local list_win = match(g.mode) {
                         c = function() return fn.getqflist { winid = true }.winid ~= 0 end,
@@ -172,18 +152,18 @@ local toggle = function(key, h, w)
         end
 end
 
-bufq { "qq", first, desc = "List 1st", ft = "qf" }
-bufq { "Q", last, desc = "List last", ft = "qf" }
+bufq { "qq", jump "first", desc = "List 1st", ft = "qf" }
+bufq { "Q", jump "last", desc = "List last", ft = "qf" }
 iter { "q", "Q" }:each(function(_) keymapq { "<leader>" .. _, toggle(_, 30, 25), desc = "Toggle List" } end)
 kq
 ""
-    { "qd", remove, desc = "List clear" }
-    { "(", prev, desc = "List item prev" }
-    { ")", next, desc = "List item next" }
-    { "<M-u>", newer, desc = "List newer" }
-    { "<M-U>", older, desc = "List older" }
-    { "<M-i>", fnext, desc = "List file next" }
-    { "<M-I>", fprev, desc = "List file prev" }
+    { "qd", pcmd(g.mode .. "expr []"), desc = "List clear" }
+    { "<M-Y>", pcmd(prefix .. "older"), desc = "List older" }
+    { "<M-y>", pcmd(prefix .. "newer"), desc = "List newer" }
+    { "<M-U>", item "prev" "last", desc = "List item prev" }
+    { "<M-u>", item "next" "first", desc = "List item next" }
+    { "<M-I>", item "Nfile" "last", desc = "List file prev" }
+    { "<M-i>", item "nfile" "first", desc = "List file next" }
     { "<LocalLeader>q", Toggle.qfMode, desc = "Toggle List mode" }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

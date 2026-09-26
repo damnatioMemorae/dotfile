@@ -1,18 +1,22 @@
-local g     = vim.g
-local o     = vim.o
-local bo    = vim.bo
-local fn    = vim.fn
-local uv    = vim.uv
-local wo    = vim.wo
-local api   = vim.api
-local cmd   = vim.cmd
-local opt   = vim.opt
-local opt_l = vim.opt_local
-
+local g       = vim.g
+local o       = vim.o
+local v       = vim.v
+local bo      = vim.bo
+local fn      = vim.fn
+local fs      = vim.fs
+local uv      = vim.uv
+local wo      = vim.wo
+local api     = vim.api
+local cmd     = vim.cmd
+local opt     = vim.opt
+local opt_l   = vim.opt_local
+local iter    = vim.iter
 local augroup = vim.api.nvim_create_augroup
-local general = augroup("General Autocmds", { clear = true })
+
+local T = require "utils.functional".matching.thunk
 
 ---- GENERAL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local general = augroup("General Autocmds", { clear = true })
 
 auq "TermOpen" { -- TERMINAL
         group    = general,
@@ -23,9 +27,7 @@ auq "TermOpen" { -- TERMINAL
 }
 auq "BufEnter" { -- STOP COMMENT
         group    = general,
-        callback = function()
-                opt.formatoptions:remove { "c", "r", "o" }
-        end,
+        callback = function() opt.formatoptions:remove { "c", "r", "o" } end,
 }
 auq "FileType" { -- JSON
         pattern = { "json", "jsonc", "json5" },
@@ -35,8 +37,8 @@ auq "FileType" { -- JSON
 auq "FileType" { -- NOFILE
         pattern  = "*",
         group    = general,
-        callback = function(_)
-                match(bo[_.buf].buftype) {
+        callback = function(ctx)
+                match(bo[ctx.buf].buftype) {
                         nofile = function()
                                 opt_l.number         = false
                                 opt_l.relativenumber = false
@@ -54,11 +56,7 @@ auq "VimResized" { -- RESIZE SPLITS
 auq "FocusGained" { -- CWD
         desc     = "User: FIX `cwd` being not available when it is deleted outside nvim.",
         group    = general,
-        callback = function()
-                if not uv.cwd() then
-                        uv.chdir "/"
-                end
-        end,
+        callback = function() if not uv.cwd() then uv.chdir "/" end end,
 }
 auq "WinScrolled" { -- SNIPPET
         desc     = "User: Exit snippet on window scroll",
@@ -69,11 +67,7 @@ auq "BufWritePre" { -- TRAILING WHITESPACE
         desc     = "User: Remove trailing whitespace",
         group    = general,
         pattern  = "*",
-        callback = function()
-                if bo.filetype ~= "markdown" then
-                        vim.cmd [[%s/\s\+$//e]]
-                end
-        end,
+        callback = function() if bo.filetype ~= "markdown" then cmd [[%s/\s\+$//e]] end end,
 }
 auq "TextYankPost" { -- HIGHLIGHT ON YANK
         desc     = "User: Highlighted Yank",
@@ -86,35 +80,48 @@ auq { "BufWinEnter", "FileType" } { -- BACKDROP
         pattern  = g.backdrop_wins,
         callback = function() require "utils.misc".addBackdrop() end,
 }
+auq { "CursorMoved", "CursorMovedI" } { -- EOLMARK
+        desc     = "User: Put a mark at the end of the line",
+        group    = general,
+        callback = function(ctx)
+                local buf = 0
+                if string.find(bo[ctx.buf].buftype, ".+") then return end
+                local cur = api.nvim_win_get_cursor(0)
+                local ns  = api.nvim_create_namespace "current_line_symbol"
+                api.nvim_buf_clear_namespace(buf, ns, 0, -1)
+                api.nvim_buf_set_extmark(buf, ns, cur[1] - 1, -1, {
+                        virt_text     = { { "󱞣", "Comment" } },
+                        virt_text_pos = "eol",
+                })
+        end,
+}
 auq { "BufReadPost", "BufReadPre", "BufWinEnter" } { -- RESTORE CURSOR
         desc     = "User: Restore cursor position",
         group    = general,
         pattern  = "*",
-        callback = function(_)
-                local mark       = api.nvim_buf_get_mark(_.buf, '"')
-                local line_count = api.nvim_buf_line_count(_.buf)
-                if mark[1] > 0 and mark[1] <= line_count then
+        callback = function(ctx)
+                local mark = api.nvim_buf_get_mark(ctx.buf, '"')
+                if mark[1] > 0 and mark[1] <= api.nvim_buf_line_count(ctx.buf) then
                         api.nvim_win_set_cursor(0, mark)
                 end
         end,
 }
-
 do -- VIRTUAL EDIT & MODES
         local get = api.nvim_win_get_cursor
         local set = api.nvim_win_set_cursor
         local pos = get(0)
         auq "ModeChanged" {
-                pattern  = "*:*",
                 group    = general,
-                callback = function(_)
-                        local modes    = vim.split(_.match, ":")
+                pattern  = "*:*",
+                callback = function(ctx)
+                        local modes    = vim.split(ctx.match, ":")
                         local old, new = modes[1], modes[2]
                         match(old) {
                                 [{ "i", "n", "nt" }] = function() pos = get(0) end,
                         }
                         match(new) {
                                 i = function() pos = get(0) end,
-                                n = function() set(0, pos) end,
+                                n = T(pcall, set, 0, pos),
                         }
                         opt.virtualedit = match(fn.mode()) {
                                 [{ "i" }]        = "block",
@@ -124,52 +131,13 @@ do -- VIRTUAL EDIT & MODES
                 end,
         }
 end
-do -- REPEAT LAST MOTION
-        local key = '"'
-        local last
-        auq "CmdAtom" {
-                callback = function(_)
-                        local motion = _.data.moved or _.match == "motion"
-                        if motion and not (_.data.changed or _.data.lhs == key) then
-                                last = _.data
-                        end
-                end,
-        }
-        kq "" { key, function()
-                vim.schedule(function()
-                        if last then
-                                api.nvim_feedkeys(last.keys or last.lhs, last.keys and "n" or "m", false)
-                        end
-                end)
-        end }
-end
--- do -- DOT REPEAT
---         local last
---         auq "CmdAtom" {
---                 callback = function(ev)
---                         local is_redo_or_undo = ev.data.changed and (ev.data.undoseq or 0) <= (vim.b[ev.buf].maxseq or 0)
---                         vim.b[ev.buf].maxseq = math.max(vim.b[ev.buf].maxseq or 0, ev.data.undoseq or 0)
---                         if ev.data.changed and not is_redo_or_undo and ev.data.lhs ~= "." then
---                                 last = ev.data
---                         end
---                 end,
---         }
---         kq "" { ".", function()
---                 local mc = api.nvim_create_namespace "nvim.multicursor"
---                 if #api.nvim_buf_get_extmarks(0, mc, 0, -1, { limit = 1 }) > 0 then
---                         api.nvim_feedkeys(".", "n", false)
---                         return
---                 end
---                 vim.schedule(function()
---                         if last then
---                                 api.nvim_feedkeys(last.keys or last.lhs, last.keys and "n" or "m", false)
---                         end
---                 end)
---         end, unique = false }
--- end
 
 ---- CMDLINE -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+auq "CmdlineChanged" { -- FUZZY COMPLETION
+        pattern  = { ":", "/", "?", "v", "vimgrep" },
+        callback = function() fn.wildtrigger() end,
+}
 auq "CmdlineChanged" { -- QUICKFIX LIVE GREP
         group    = general,
         pattern  = ":",
@@ -182,21 +150,37 @@ auq "CmdlineChanged" { -- QUICKFIX LIVE GREP
                 end
         end,
 }
-auq "CmdlineChanged" { -- LIVE COLORSCHEME PREVIEW
+auq "CmdlineChanged" { -- COLORSCHEME LIVE PREVIEW
         group    = general,
         pattern  = ":",
         callback = function()
                 local cmdline = fn.getcmdline()
                 local words   = vim.split(cmdline, " ", { trimempty = true })
                 if words[1] == "colorscheme" and #words > 1 then
-                        pcmd("colorscheme " .. words[2])()
+                        pcall(cmd, "colorscheme " .. words[2]) ---@diagnostic disable-line: param-type-mismatch
                 end
         end,
 }
-auq "CmdlineChanged" { -- CMDLINE FUZZY COMPLETION
-        pattern  = { ":", "/", "?", "v", "vimgrep" },
-        callback = function() fn.wildtrigger() end,
-}
+
+---- ATOM ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+do -- REPEAT LAST MOTION
+        local key = '"'
+        local last
+        auq "CmdAtom" {
+                callback = function(ctx)
+                        local motion = ctx.data.moved or ctx.match == "motion"
+                        if motion and not (ctx.data.changed or ctx.data.lhs == key) then
+                                last = ctx.data
+                        end
+                end,
+        }
+        kq "" { key, function()
+                vim.schedule(function()
+                        if last then api.nvim_feedkeys(last.keys or last.lhs, last.keys and "n" or "m", false) end
+                end)
+        end }
+end
 
 ---- `q` and `Esc` -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -218,7 +202,7 @@ auq "FileType" {
                 "startuptime",
                 "terminal",
         },
-        callback = function(_) keymapq { "<Esc>", "<cmd>q<CR>", buf = _.buf, silent = true, nowait = true } end,
+        callback = function(ctx) keymapq { "<Esc>", "<cmd>q<CR>", buf = ctx.buf, silent = true, nowait = true } end,
 }
 
 ---- AUTO-CLOSE DELETED BUFFERS ------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -226,38 +210,28 @@ auq "FileType" {
 auq "FocusGained" {
         desc     = "User: Close all non-existing buffers on `FocusGained`.",
         callback = function()
-                local all_bufs       = fn.getbufinfo { buflisted = 1 }
-                local closed_buffers = vim
-                    .iter(all_bufs)
+                local all    = fn.getbufinfo { buflisted = 1 }
+                local closed = iter(all)
                     :fold({}, function(acc, buf)
-                            if not api.nvim_buf_is_valid(buf.bufnr) then
-                                    return acc
-                            end
+                            if not api.nvim_buf_is_valid(buf.bufnr) then return acc end
                             local still_exists   = uv.fs_stat(buf.name) ~= nil
                             local special_buffer = bo[buf.bufnr].buftype ~= ""
                             local new_buffer     = buf.name == ""
-                            if still_exists or special_buffer or new_buffer then
-                                    return acc
-                            end
-                            table.insert(acc, vim.fs.basename(buf.name))
+                            if still_exists or special_buffer or new_buffer then return acc end
+                            table.insert(acc, fs.basename(buf.name))
                             api.nvim_buf_delete(buf.bufnr, { force = false })
                             return acc
                     end)
-                match(#closed_buffers) {
-                        [0] = function() end,
-                        [1] = function()
-                                vim.notify(closed_buffers[1], nil, { title = "Buffer closed", icon = "󰅗" })
-                        end,
-                        _   = function()
-                                local text = "- " .. table.concat(closed_buffers, "\n- ")
-                                vim.notify(text, nil, { title = "Buffers closed", icon = "󰅗" })
-                        end,
+                if #closed == 0 then return end
+                match(#closed) {
+                        [1] = T(vim.notify, closed[1], nil, { title = "Buffer closed" }),
+                        _   = T(vim.notify("- " .. table.concat(closed, "\n- "), nil, { title = "Buffers closed" })),
                 }
                 vim.schedule(function()
                         if api.nvim_buf_get_name(0) ~= "" then return end
-                        for _, file in ipairs(vim.v.oldfiles) do
-                                if uv.fs_stat(file) and vim.fs.basename(file) ~= "COMMIT_EDITMSG" then
-                                        vim.cmd.edit(file)
+                        for _, file in ipairs(v.oldfiles) do
+                                if uv.fs_stat(file) and fs.basename(file) ~= "COMMIT_EDITMSG" then
+                                        cmd.edit(file)
                                         return
                                 end
                         end
@@ -305,7 +279,9 @@ do
                            if search_cancelled or (not search_movement and not search_confirmed) then
                                    opt.hlsearch = false
                                    searchCountIndicator "clear"
-                           elseif search_movement or search_confirmed or search_started then
+                                   return
+                           end
+                           if search_movement or search_confirmed or search_started then
                                    opt.hlsearch = true
                                    vim.defer_fn(searchCountIndicator, 1)
                            end
