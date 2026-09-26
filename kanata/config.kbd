@@ -56,10 +56,10 @@
         d    (tap-hold $tt $ht d lsft)
         f    (tap-hold $tt $ht f lctl)
 
-        h    (tap-hold $tt $ht h rctl)
-        j    (tap-hold $tt $ht j rsft)
-        k    (tap-hold $tt $ht k rmet)
-        l    (tap-hold $tt $ht l ralt)
+        h    (tap-hold $tt $ht h lctl)
+        j    (tap-hold $tt $ht j lsft)
+        k    (tap-hold $tt $ht k lmet)
+        l    (tap-hold $tt $ht l lalt)
 
         spc  (tap-hold $tt $ht spc (layer-while-held mouse))
 
