@@ -129,10 +129,8 @@ alias quit-programming='sudo rm -rf /*'
 alias btkb='systemctl --user restart kanata.service'
 alias mkdir='mkdir -p'
 
-yt() {
-        yt-dlp --cookies-from-browser "$1" -t mp4 "$2"
-}
-
+yt() { yt-dlp --cookies-from-browser "$1" -t mp4 "$2"; }
+mp3() { ffmpeg -i "$1" -q:a 0 -map a "$1.mp3"; }
 repo() {
         git init
         git add --all
@@ -141,11 +139,6 @@ repo() {
         git remote add origin  "$0"
         git push -u origin main
 }
-
-mp3() {
-        ffmpeg -i "$1" -q:a 0 -map a "$1.mp3"
-}
-
 crun() {
         if [[ -z "$1" ]]; then
                 return 1
@@ -161,7 +154,6 @@ crun() {
                 return 1
         fi
 }
-
 y() {
         local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
         yazi "$@" --cwd-file="$tmp"
