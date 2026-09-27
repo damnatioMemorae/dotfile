@@ -18,6 +18,8 @@ set -gx FZF_DEFAULT_OPTS '
         --pointer="" --separator="" --scrollbar="" --layout="reverse" --preview-window=right,60%
         '
 
+function fish_greeting
+end
 function fish_prompt
     set -g __fish_git_prompt_showupstream auto
     echo -n (set_color magenta)(prompt_pwd)(set_color normal)' '
