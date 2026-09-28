@@ -6,6 +6,10 @@
     ]
 	},
 	"diagnostics": {
-		"globals": ["hl"]
+		"globals": ["hl",
+            "kq",
+            "when",
+            "fold",
+            "keymapq"]
 	}
 }

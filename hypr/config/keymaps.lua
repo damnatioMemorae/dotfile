@@ -1,186 +1,185 @@
-local hy3    = hl.plugin.hy3
-local utils  = require "core.utils"
-local bind   = utils.bind
-local shader = require "functions.shader"
--- local cross  = require("functions.cross")
-
-local terminal = "ghostty"
--- local terminal = "kitty"
-local browser  = "librewolf"
-
-local path = "~/.local/share/bin"
-local rofi = "pkill -x rofi || "
 local dsp  = hl.dsp
+local disp = hl.dispatch
+local hy3  = hl.plugin.hy3
 
-local function run(cmd, rules)
-        return hl.dsp.exec_cmd(cmd, rules)
+local res    = require "utils.misc".resize
+local zoom   = require "functions.zoom"
+local shader = require "functions.shader"
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local function run(cmd)
+        return function(args)
+                return dsp.exec_cmd(cmd .. " " .. args)
+        end
 end
 
-local function script(scr, ex)
-        ex = ex or ""
-        return hl.dsp.exec_cmd(ex .. " " .. path .. "/" .. scr)
+local function script(bin)
+        return function(path)
+                return function(ext)
+                        return function(scr)
+                                return function(args)
+                                        return dsp.exec_cmd(bin ..
+                                                " " .. path .. scr .. "." .. (ext or "") .. " " .. (args or ""))
+                                end
+                        end
+                end
+        end
 end
 
----- PLAYER --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-bind { "Prior", run "playerctl position 10-", { locked = true, repeating = true } }
-bind { "Next", run "playerctl position 10+", { locked = true, repeating = true } }
-bind { "Home", run "playerctl play-pause", { locked = true } }
-bind { "End", run "playerctl play-pause", { locked = true } }
-bind { "<S-Prior>", run "playerctl previous", { locked = true } }
-bind { "<S-Next>", run "playerctl next", { locked = true } }
+local app = run ""
+kq -- APPS
+""
+    { "<D-b>", app "librewolf" }
+    { "<D-Return>", app "ghostty" }
 
----- MEDIA ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local player = run "playerctl"
+kq -- PLAYER
+""
+    { "Prior", player "position 10-", { locked = true, repeating = true } }
+    { "Next", player "position 10+", { locked = true, repeating = true } }
+    { "Home", player "play-pause", { locked = true } }
+    { "End", player "play-pause", { locked = true } }
+    { "<S-Prior>", player "previous", { locked = true } }
+    { "<S-Next>", player "next", { locked = true } }
 
-bind { "F1", function() shader.toggle "dark.frag" end, { locked = true } }
-bind { "F2", script("lua/volumecontrol.lua set Master - 5", "lua"), { locked = true, repeating = true } }
--- bind { "F2", function() volume.get "Master" end, { locked = true, repeating = true } }
-bind { "F3", script("lua/volumecontrol.lua set Master + 5", "lua"), { locked = true, repeating = true } }
-bind { "F4", script("lua/volumecontrol.lua set Capture toggle", "lua"), { locked = true } }
-bind { "F6", script("lua/brightnesscontrol.lua set 5 +", "lua"), { locked = true, repeating = true } }
-bind { "F5", script("lua/brightnesscontrol.lua set 5 -", "lua"), { locked = true, repeating = true } }
-bind { "F7", script("lua/screenshot.lua s flameshot", "lua"), { locked = true } }
-bind { "<A-F7>", script("lua/screenshot.lua a", "lua"), { locked = true } }
-bind { "F8", script "lua/screenshot tx", { locked = true } }
-bind { "F11", script "recorder s", { locked = true } }
-bind { "<A-F11>", script "recorder sa", { locked = true } }
-bind { "Print", script "screenshot m" }
+local lua = script "lua" "$HOME/.local/share/bin/lua/" "lua"
+kq -- LUA
+""
+    { "F1", function() shader.toggle "dark.frag" end, { locked = true } }
+    { "F2", lua "volumecontrol" "set Master - 5", { locked = true, repeating = true } }
+    { "F3", lua "volumecontrol" "set Master + 5", { locked = true, repeating = true } }
+    { "F4", lua "volumecontrol" "set Capture toggle", { locked = true } }
+    { "F6", lua "brightnesscontrol" "set 5 +", { locked = true, repeating = true } }
+    { "F5", lua "brightnesscontrol" "set 5 -", { locked = true, repeating = true } }
+    { "F7", lua "screenshot" "s flameshot", { locked = true } }
+    { "<M-F7>", lua "screenshot" "a", { locked = true } }
+    { "F8", lua "screenshot" "tx", { locked = true } }
+    { "F11", lua "recorder" "s", { locked = true } }
+    { "<M-F11>", lua "recorder" "sa", { locked = true } }
+    { "Print", lua "screenshot" "m" }
+    { "<D-semicolon>", lua "kbswitch" () }
+    { "<D-S-bracketright>", lua "waybar" "set right" }
+    { "<D-S-bracketleft>", lua "waybar" "set bottom" }
+    { "<D-p>", lua "hyprpicker" () }
 
----- APPS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local rofi = run "pkill -x rofi ||"
+local path = "$HOME/.local/share/bin/"
+kq -- ROFI
+""
+    { "<D-o>", rofi(path .. "gpu m") }
+    { "<D-i>", rofi(path .. "cpu m") }
+    { "<D-s>", rofi(path .. "shaders list") }
+    { "<D-y>", rofi(path .. "cliphist c") }
+    { "<S-Space>", rofi(path .. "rofilaunch") }
+    { "<D-w>", rofi(path .. "awwwallselect") }
+    { "<D-S-w>", rofi(path .. "wifimenu -o i") }
+    { "<D-S-t>", rofi(path .. "themeselect") }
+    { "<D-t>", rofi(path .. "swaync-client -t") }
 
-bind { "<D-b>", run(browser) }
-bind { "<D-Return>", run(terminal) }
+kq -- SPECIAL WORKSPACE
+""
+    { "<D-Space>", dsp.workspace.toggle_special "magic" }
+    { "<D-0>", dsp.window.move { workspace = "special:magic" } }
+    { "<D-9>", dsp.window.move { workspace = "+0" } }
+    { "<D-x>", function()
+            if hl.get_workspace "special:minimized" then
+                    disp(dsp.window.move { workspace = hl.get_active_workspace(), window = "tag:minimized" })
+                    disp(dsp.window.clear_tags { window = "tag:minimized" })
+            else
+                    disp(dsp.window.tag { tag = "minimized", window = hl.get_active_window() })
+                    disp(dsp.window.move { workspace = "special:minimized", follow = false })
+            end
+    end }
 
----- SCRIPTS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+kq -- RESIZE
+""
+    { "<D-M-left>", res.vert(-20), { locked = true, repeating = true } }
+    { "<D-M-right>", res.vert(20), { locked = true, repeating = true } }
+    { "<D-M-down>", res.hor(-20), { locked = true, repeating = true } }
+    { "<D-M-up>", res.hor(20), { locked = true, repeating = true } }
 
-bind { "<D-S-bracketright>", script("lua/waybar.lua set right", "lua") }
-bind { "<D-S-bracketleft>", script("lua/waybar.lua set bottom", "lua") }
+kq -- FOCUS WINDOW
+""
+    { "<D-S-h>", dsp.focus { direction = "left" } }
+    { "<D-S-j>", dsp.focus { direction = "down" } }
+    { "<D-S-k>", dsp.focus { direction = "up" } }
+    { "<D-S-l>", dsp.focus { direction = "right" } }
 
-bind { "<D-semicolon>", script "kbswitch.lua" }
-bind { "<D-p>", script("lua/hyprpicker.lua", "lua") }
-bind { "<D-o>", run(rofi .. path .. "/" .. "gpu m") }
-bind { "<D-i>", run(rofi .. path .. "/" .. "cpu m") }
-bind { "<D-s>", run(rofi .. path .. "/" .. "shaders list") }
-bind { "<D-y>", run(rofi .. path .. "/" .. "cliphist c") }
-bind { "<S-Space>", run(rofi .. path .. "/" .. "rofilaunch") }
-bind { "<D-w>", run(rofi .. path .. "/" .. "awwwallselect") }
-bind { "<D-S-w>", run(rofi .. path .. "/" .. "wifimenu -o i") }
-bind { "<D-S-t>", run(rofi .. path .. "/" .. "themeselect") }
-bind { "<D-t>", run "swaync-client -t" }
+kq -- FOCUS WORKSPACE
+""
+    { "<D-h>", dsp.focus { workspace = "-1" }, { locked = true, repeating = true } }
+    { "<D-l>", dsp.focus { workspace = "+1" }, { locked = true, repeating = true } }
 
----- SPECIAL WS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local function hy3WinMove(dir)
+        return function()
+                return hy3
+                    and disp(hy3.move_window(dir))
+                    or disp(dsp.window.move { direction = dir })
+        end
+end
+kq -- HY MOVE
+""
+    { "<D-C-h>", hy3WinMove "left", { locked = true, repeating = true } }
+    { "<D-C-k>", hy3WinMove "up", { locked = true, repeating = true } }
+    { "<D-C-j>", hy3WinMove "down", { locked = true, repeating = true } }
+    { "<D-C-l>", hy3WinMove "right", { locked = true, repeating = true } }
 
-bind { "<D-Space>", dsp.workspace.toggle_special "magic" }
-bind { "<D-0>", dsp.window.move { workspace = "special:magic" } }
-bind { "<D-9>", dsp.window.move { workspace = "+0" } }
+kq -- HY3 GROUPS
+""
+    { "<D-j>", function()
+            if hy3 then return disp(hy3.make_group "v") end
+    end }
+    { "<D-k>", function()
+            if hy3 then return disp(hy3.make_group "h") end
+    end }
+    { "<D-g>", function()
+            return hy3
+                and disp(hy3.change_group "toggletab") or
+                disp(dsp.group.toggle())
+    end }
+    { "<D-left>", function()
+            return hy3
+                and disp(hy3.focus_tab { direction = "left", wrap = true })
+                or disp(dsp.group.prev())
+    end, { locked = true, repeating = true } }
+    { "<D-right>", function()
+            return hy3
+                and disp(hy3.focus_tab { direction = "right", wrap = true })
+                or disp(dsp.group.next())
+    end, { locked = true, repeating = true } }
 
-bind { "<D-x>", dsp.workspace.toggle_special "minimize" }
-bind { "<D-x>", dsp.window.move { workspace = "+0" } }
-bind { "<D-x>", dsp.workspace.toggle_special "minimize" }
-bind { "<D-x>", dsp.window.move { workspace = "special:minimize" } }
-bind { "<D-x>", dsp.workspace.toggle_special "minimize" }
+kq -- HY3 CLOSE
+""
+    { "<D-Escape>", function()
+            return hy3
+                and disp(hy3.kill_active())
+                or disp(dsp.window.close())
+    end }
 
----- RESIZE WINDOW -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+kq "" { "<D-comma>", function() -- HY3 TOGGLE LAYER
+        local window = hl.get_active_window()
+        if not window then return end
+        return hy3
+            and disp(hy3.toggle_focus_layer())
+            or disp(dsp.window.cycle_next {
+                    floating = not window.floating,
+                    tiled = window.floating,
+            })
+end, { description = "Switch focus between tiled and floating windows" } }
 
-bind { "<D-A-left>", dsp.window.resize { x = -10, y = 0, relative = true }, { locked = true, repeating = true } }
-bind { "<D-A-down>", dsp.window.resize { x = 0, y = -10, relative = true }, { locked = true, repeating = true } }
-bind { "<D-A-up>", dsp.window.resize { x = 0, y = 10, relative = true }, { locked = true, repeating = true } }
-bind { "<D-A-right>", dsp.window.resize { x = 10, y = 0, relative = true }, { locked = true, repeating = true } }
+kq -- MISC
+""
+    { "<D-M-n>", run "" "windowpin" }
+    { "<D-n>", dsp.window.float { action = "toggle" } }
+    { "<D-m>", dsp.window.fullscreen { action = "toggle" } }
+    { "<D-semicolon>", run "" (path .. "kbswitch") }
+    { "<D-S-Escape>", dsp.exit() }
 
----- MOVE FOCUS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-bind { "<D-S-h>", dsp.focus { direction = "left" } }
-bind { "<D-S-j>", dsp.focus { direction = "down" } }
-bind { "<D-S-k>", dsp.focus { direction = "up" } }
-bind { "<D-S-l>", dsp.focus { direction = "right" } }
-
----- MOVE FOCUS TO WS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-bind { "<D-h>", dsp.focus { workspace = "-1" }, { locked = true, repeating = true } }
-bind { "<D-l>", dsp.focus { workspace = "+1" }, { locked = true, repeating = true } }
-
-bind { "<D-1>", dsp.focus { workspace = 1 }, { locked = true, repeating = true } }
-bind { "<D-2>", dsp.focus { workspace = 2 }, { locked = true, repeating = true } }
-bind { "<D-3>", dsp.focus { workspace = 3 }, { locked = true, repeating = true } }
-bind { "<D-4>", dsp.focus { workspace = 4 }, { locked = true, repeating = true } }
-bind { "<D-5>", dsp.focus { workspace = 5 }, { locked = true, repeating = true } }
-bind { "<D-6>", dsp.focus { workspace = 6 }, { locked = true, repeating = true } }
-bind { "<D-7>", dsp.focus { workspace = 7 }, { locked = true, repeating = true } }
-bind { "<D-8>", dsp.focus { workspace = 8 }, { locked = true, repeating = true } }
-bind { "<D-9>", dsp.focus { workspace = 9 }, { locked = true, repeating = true } }
-
----- MOVE WINDOW ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-bind { "<D-A-h>", dsp.window.move { workspace = "-1" }, { locked = true, repeating = true } }
-bind { "<D-A-l>", dsp.window.move { workspace = "+1" }, { locked = true, repeating = true } }
-bind { "<D-C-h>", dsp.window.move { workspace = "-1", follow = false } }
-bind { "<D-C-l>", dsp.window.move { workspace = "+1", follow = false } }
-
--- bind { "<D-C-h>", function()
---         if hy3 then return hl.dispatch(hy3.move_window "left") end
---         return hl.dispatch(dsp.window.move { direction = "left" })
--- end, { locked = true, repeating = true } }
--- bind { "<D-C-j>", function()
---         if hy3 then return hl.dispatch(hy3.move_window "down") end
---         return hl.dispatch(dsp.window.move { direction = "down" })
--- end, { locked = true, repeating = true } }
--- bind { "<D-C-k>", function()
---         if hy3 then return hl.dispatch(hy3.move_window "up") end
---         return hl.dispatch(dsp.window.move { direction = "up" })
--- end, { locked = true, repeating = true } }
--- bind { "<D-C-l>", function()
---         if hy3 then return hl.dispatch(hy3.move_window "right") end
---         return hl.dispatch(dsp.window.move { direction = "right" })
--- end, { locked = true, repeating = true } }
-
----- MOVE WINDOW TO WS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-bind { "<D-A-1>", dsp.window.move { workspace = 1 }, { locked = true, repeating = true } }
-bind { "<D-A-2>", dsp.window.move { workspace = 2 }, { locked = true, repeating = true } }
-bind { "<D-A-3>", dsp.window.move { workspace = 3 }, { locked = true, repeating = true } }
-bind { "<D-A-4>", dsp.window.move { workspace = 4 }, { locked = true, repeating = true } }
-bind { "<D-A-5>", dsp.window.move { workspace = 5 }, { locked = true, repeating = true } }
-bind { "<D-A-6>", dsp.window.move { workspace = 6 }, { locked = true, repeating = true } }
-bind { "<D-A-7>", dsp.window.move { workspace = 7 }, { locked = true, repeating = true } }
-bind { "<D-A-8>", dsp.window.move { workspace = 8 }, { locked = true, repeating = true } }
-bind { "<D-A-9>", dsp.window.move { workspace = 9 }, { locked = true, repeating = true } }
-
----- GROUPS --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
--- bind { "<D-j>", function()
---         if hy3 then return hl.dispatch(hy3.make_group "v") end
--- end }
--- bind { "<D-k>", function()
---         if hy3 then return hl.dispatch(hy3.make_group "h") end
--- end }
-bind { "<D-g>", function()
-        -- if hy3 then return hl.dispatch(hy3.change_group "toggletab") end
-        return hl.dispatch(dsp.group.toggle())
-end }
-bind { "<D-left>", function()
-        -- if hy3 then return hl.dispatch(hy3.focus_tab { direction = "left", wrap = true }) end
-        return hl.dispatch(dsp.group.prev())
-end, { locked = true, repeating = true } }
-bind { "<D-right>", function()
-        -- if hy3 then return hl.dispatch(hy3.focus_tab { direction = "right", wrap = true }) end
-        return hl.dispatch(dsp.group.next())
-end, { locked = true, repeating = true } }
-
----- MISC ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
--- bind { "<D-comma>", function()
---         if hy3 then return hl.dispatch(hy3.toggle_focus_layer()) end
--- end }
--- bind { "<D-Escape>", function()
---         if hy3 then return hl.dispatch(hy3.kill_active()) end
---         return hl.dispatch(dsp.window.close())
--- end }
--- bind { "<D-Escape>", hy3.kill_active() }
-bind { "<D-Escape>", dsp.window.close() }
-bind { "<D-F4>", dsp.window.close(), { locked = true, repeating = true } }
-bind { "<D-A-n>", script "windowpin" }
-bind { "<D-n>", dsp.window.float { action = "toggle" } }
-bind { "<D-m>", dsp.window.fullscreen { action = "toggle" } }
-bind { "<C-Return>", run "hyprlock" }
-bind { "<D-semicolon>", run(path .. "/" .. "kbswitch") }
-bind { "<D-S-Escape>", hl.dsp.exit() }
+kq -- ZOOM
+""
+    { "<D-z>", zoom() }
+    { "<D-KP_ADD>", zoom(0.5) }
+    { "<D-minus>", zoom(-0.5) }

@@ -1,3 +1,4 @@
+require "utils.meta" ()
 require "core.utils"
 _G.safeRequire "core.handlers"
 
@@ -18,3 +19,4 @@ _G.safeRequire "layouts.spiral"
 _G.safeRequire "layouts.grid"
 
 _G.safeRequire "themes.init"
+_G.safeRequire "utils.meta"
