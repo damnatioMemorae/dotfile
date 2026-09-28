@@ -98,22 +98,37 @@ function fzf
     command fzf -m --preview='bat --color=always {}' $argv
 end
 function yayfind
-    $aurhelper -Slq \
+    set packages (
+        $aurhelper -Slq \
         | fzf --border-label="$aurhelper" --multi \
-        --preview="$aurhelper -Si {1}" \
-        | xargs -r $aurhelper -S
+            --preview="$aurhelper -Si {1}"
+    )
+
+    if test (count $packages) -gt 0
+        $aurhelper -S $packages
+    end
 end
 function pacfind
-    pacman -Slq \
-        | fzf --border-label='pacman' --multi \
-        --preview='pacman -Si {1}' \
-        | xargs -r sudo pacman -S
+    set packages (
+        pacman -Slq |
+        fzf --border-label='pacman' --multi \
+            --preview='pacman -Si {1}'
+    )
+
+    if test (count $packages) -gt 0
+        sudo pacman -S $packages
+    end
 end
 function rmfind
-    pacman -Qq \
-        | fzf --border-label='remove' --multi \
-        --preview='pacman -Qi {1}' \
-        | xargs -r sudo pacman -Rns
+    set packages (
+        pacman -Qq |
+        fzf --border-label='remove' --multi \
+            --preview='pacman -Qi {1}'
+    )
+
+    if test (count $packages) -gt 0
+        sudo pacman -Rns $packages
+    end
 end
 
 alias gpg-encrypt='gpg --symmetric --cipher-algo AES256 --s2k-mode 3 --s2k-digest-algo SHA512 --s2k-count 65011712'
@@ -173,7 +188,6 @@ function crun
         return 1
     end
 end
-
 function y
     set -l tmp (mktemp -t 'yazi-cwd.XXXXXX')
     set -l cwd
