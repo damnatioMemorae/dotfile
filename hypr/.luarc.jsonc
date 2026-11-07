@@ -1,15 +1,23 @@
 {
-	"workspace": {
-		"library": [
-            "/usr/share/hypr/stubs",
-            "$HOME/.config/hypr/"
-    ]
-	},
-	"diagnostics": {
-		"globals": ["hl",
-            "kq",
-            "when",
-            "fold",
-            "keymapq"]
-	}
+        "workspace": {
+                "library": [
+                        "/usr/share/hypr/stubs",
+                        "$HOME/.config/hypr/"
+                ],
+        },
+        "diagnostics": {
+                "globals": [
+                        "hl",
+                        "kq",
+                        "when",
+                        "fold",
+                        "keymapq",
+                        "run",
+                        "script",
+                        "hresize",
+                        "vresize",
+            "focus",
+            "kmq",
+                ],
+        },
 }

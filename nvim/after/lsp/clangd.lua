@@ -1,107 +1,108 @@
+local T = require "utils.luq".Applicators.thunk
+
 local g      = vim.g
+local fn     = vim.fn
 local api    = vim.api
 local cmd    = vim.cmd
 local lsp    = vim.lsp
 local levels = vim.log.levels
+local tokens = vim.lsp.semantic_tokens
+
+g.nproc = tonumber (fn.system { "nproc" }) - 1
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local function ourceHeader(bufnr, client)
+local function sourceHeader(bufnr, client)
         local method_name = "textDocument/switchSourceHeader"
-        ---@diagnostic disable-next-line:param-type-mismatch
-        if not client or not client:supports_method(method_name) then
-                return vim.notify(("method %s is not supported by any servers active on the current buffer"):format(
+        if not client or not client:supports_method (method_name) then
+                return vim.notify (("method %s is not supported by any servers active on the current buffer"):format (
                         method_name))
         end
-        local params = lsp.util.make_text_document_params(bufnr)
-        ---@diagnostic disable-next-line:param-type-mismatch
-        client:request(method_name, params, function(err, result)
-                               if err then
-                                       error(tostring(err))
-                               end
-                               if not result then
-                                       vim.notify "corresponding file cannot be determined"
-                                       return
-                               end
-                               cmd.edit(vim.uri_to_fname(result))
-                       end, bufnr)
+        local params = lsp.util.make_text_document_params (bufnr)
+        client:request (method_name, params, function(err, result)
+                                if err then error (tostring (err)) end
+                                if not result then
+                                        return vim.notify "corresponding file cannot be determined"
+                                end
+                                cmd.edit (vim.uri_to_fname (result))
+                        end, bufnr)
 end
 
 local function symbolInfo(bufnr, client)
         local method_name = "textDocument/symbolInfo"
-        ---@diagnostic disable-next-line:param-type-mismatch
-        if not client or not client:supports_method(method_name) then
-                return vim.notify("Clangd client not found", levels.ERROR)
+        if not client or not client:supports_method (method_name) then
+                return vim.notify ("Clangd client not found", levels.ERROR)
         end
-        local win    = api.nvim_get_current_win()
-        local params = lsp.util.make_position_params(win, client.offset_encoding)
-        ---@diagnostic disable-next-line:param-type-mismatch
-        client:request(method_name, params, function(err, res)
-                               if err or #res == 0 then
-                                       return
-                               end
-                               local container = string.format("container: %s", res[1].containerName) ---@type string
-                               local name      = string.format("name: %s", res[1].name) ---@type string
-                               lsp.util.open_floating_preview({ name, container }, "", {
-                                       anchor_bias = "below",
-                                       border      = Border.Default.Normal,
-                                       height      = 2,
-                                       width       = math.max(string.len(name), string.len(container)),
-                                       focusable   = false,
-                                       focus       = false,
-                                       title       = "",
-                               })
-                       end, bufnr)
+        local win    = api.nvim_get_current_win ()
+        local params = lsp.util.make_position_params (win, client.offset_encoding)
+        client:request (method_name, params, function(err, res)
+                                if err or #res == 0 then return end
+                                local container = string.format ("container: %s", res[1].containerName)
+                                local name      = string.format ("name: %s", res[1].name)
+                                lsp.util.open_floating_preview ({ name, container }, "", {
+                                        anchor_bias = "below",
+                                        border      = Border.Default.Normal,
+                                        height      = 2,
+                                        width       = math.max (string.len (name), string.len (container)),
+                                        focusable   = false,
+                                        focus       = false,
+                                        title       = "",
+                                })
+                        end, bufnr)
 end
 
 local LspTokenUpdate = auq "LspTokenUpdate"
 local function semanticTokens()
         LspTokenUpdate {
                 callback = function(ctx)
-                        local token = ctx.data.token
-                        if  token.type == "variable"
-                        and token.modifiers.globalScope
-                        and not token.modifiers.readonly
-                        and not token.modifiers.defaultLibrary
+                        local token     = ctx.data.token
+                        local type      = token.type
+                        local modifiers = token.modifiers
+                        if  type == "variable"
+                        and modifiers.globalScope
+                        and not modifiers.readonly
+                        and not modifiers.defaultLibrary
                         then
-                                lsp.semantic_tokens.highlight_token(
-                                        token, ctx.buf, ctx.data.client_id, "varGlobScope")
+                                tokens.highlight_token (token, ctx.buf, ctx.data.client_id, "varGlobScope")
                         end
                 end,
         }
         LspTokenUpdate {
                 callback = function(ctx)
-                        local token = ctx.data.token
-                        if  token.type == "variable"
-                        and token.modifiers.functionScope
-                        and not token.modifiers.readonly
+                        local token     = ctx.data.token
+                        local type      = token.type
+                        local modifiers = token.modifiers
+                        if  type == "variable"
+                        and modifiers.functionScope
+                        and not modifiers.readonly
                         then
-                                lsp.semantic_tokens.highlight_token(
-                                        token, ctx.buf, ctx.data.client_id, "varFuncScope")
+                                tokens.highlight_token (token, ctx.buf, ctx.data.client_id, "varFuncScope")
                         end
                 end,
         }
         LspTokenUpdate {
                 callback = function(ctx)
-                        local token = ctx.data.token
-                        if  token.type == "constructor"
-                        and token.modifiers.identifier
-                        and not token.modifiers.readonly
+                        local token     = ctx.data.token
+                        local type      = token.type
+                        local modifiers = token.modifiers
+                        if  type == "constructor"
+                        and modifiers.identifier
+                        and not modifiers.readonly
                         then
-                                lsp.semantic_tokens.highlight_token(
-                                        token, ctx.buf, ctx.data.client_id, "varClassScope")
+                                tokens.highlight_token (token, ctx.buf, ctx.data.client_id, "varClassScope")
                         end
                 end,
         }
         LspTokenUpdate {
                 callback = function(ctx)
-                        local token = ctx.data.token
-                        if  token.type == "cppType"
-                        and token.modifiers.identifier
-                        and not token.modifiers.readonly
+                        local token     = ctx.data.token
+                        local type      = token.type
+                        local modifiers = token.modifiers
+                        if  type == "cppType"
+                        and modifiers.identifier
+                        and not modifiers.readonly
                         then
-                                lsp.semantic_tokens.highlight_token(
-                                        token, ctx.buf, ctx.data.client_id, "LspInlayHint")
+                                tokens.highlight_token (token, ctx.buf, ctx.data.client_id, "LspInlayHint")
                         end
                 end,
         }
@@ -109,7 +110,7 @@ end
 
 local command = {
         "clangd",
-        "--j=" .. tostring(g.nproc - 1),
+        "--j="..tostring (g.nproc - 1),
         "--all-scopes-completion=true",
         "--background-index",
         "--background-index-priority=background",
@@ -130,6 +131,7 @@ local command = {
         "--rename-file-limit=0",
 }
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---@type vim.lsp.Config
 return {
         cmd             = command,
@@ -170,7 +172,7 @@ return {
                 },
         },
         capabilities    = {
-                textDocument = { completion = { editsNearCursor = true } },
+                textDocument   = { completion = { editsNearCursor = true } },
                 offsetEncoding = { "utf-8", "utf-16" },
                 semanticTokens = { multilineTokenSupport = true },
         },
@@ -180,11 +182,8 @@ return {
                 end
         end,
         on_attach       = function(client, buf)
-                local comm = api.nvim_buf_create_user_command
-                comm(buf, "ClangdSwitchSourceHeader", function() ourceHeader(buf, client) end,
-                     { desc = "Switch source/header" })
-                comm(buf, "ClangdSymbolInfo", function() symbolInfo(buf, client) end,
-                     { desc = "Show symbol info" })
-                semanticTokens()
+                bcmq (buf) "ClangdSourceHeader" (T (sourceHeader) (buf, client)) { desc = "Switch source/header" }
+                bcmq (buf) "ClangdSymbolInfo" (T (symbolInfo) (buf, client)) { desc = "Show symbol info" }
+                semanticTokens ()
         end,
 }

@@ -6,7 +6,8 @@ set -gx PATH \
     "$HOME/go/bin" \
     "$HOME/.local/share/bin/lua" \
     "$HOME/.local/share/bin" \
-    "$HOME/.local/bin"
+    "$HOME/.local/bin" \
+    "$HOME/.ghcup/bin"
 
 set -gx FZF_DEFAULT_OPTS '
         --color=fg:#6c7086,fg+:,bg:,bg+:#0e0e16
@@ -22,7 +23,7 @@ function fish_greeting
 end
 function fish_prompt
     set -g __fish_git_prompt_showupstream auto
-    echo -n (set_color magenta)(prompt_pwd)(set_color normal)' '
+    echo -n (set_color red)(prompt_pwd)(set_color normal)' '
     # printf '%s %s$' $PWD (fish_git_prompt)
 end
 
@@ -31,7 +32,7 @@ function commandNotFoundHandler
     set -l bright (set_color --bold)
     set -l green (set_color --bold green)
     set -l reset (set_color normal)
-    printf '%szsh: command not found: %s%s\n' $purple $argv[1] $reset
+    printf '%sfish: command not found: %s%s\n' $purple $argv[1] $reset
     set -l command $argv[1]
     set -l entries (pacman -F --machinereadable -- "/usr/bin/$command" 2>/dev/null)
     if test (count $entries) -gt 0
@@ -103,7 +104,6 @@ function yayfind
         | fzf --border-label="$aurhelper" --multi \
             --preview="$aurhelper -Si {1}"
     )
-
     if test (count $packages) -gt 0
         $aurhelper -S $packages
     end
@@ -114,7 +114,6 @@ function pacfind
         fzf --border-label='pacman' --multi \
             --preview='pacman -Si {1}'
     )
-
     if test (count $packages) -gt 0
         sudo pacman -S $packages
     end
@@ -125,7 +124,6 @@ function rmfind
         fzf --border-label='remove' --multi \
             --preview='pacman -Qi {1}'
     )
-
     if test (count $packages) -gt 0
         sudo pacman -Rns $packages
     end

@@ -1,4 +1,4 @@
-; extends
+;extends
 
 ((identifier) @namespace.builtin
         (#any-of? @namespace.builtin "vim" "hs"))
@@ -18,7 +18,6 @@
 
 ((label_statement) @keyword.return
         (#set! priority 130))
-
 
 ((function_definition "function" @function) (#set! conceal "λ"))
 ; ((function_definition "function" @function) (#set! conceal "\\"))

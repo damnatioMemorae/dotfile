@@ -1,24 +1,33 @@
 local dsp = hl.dsp
 
-local function vertical(x)
+---- RESIZE --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local function vresize(x)
         return dsp.window.resize { x = x, y = 0, relative = true }
 end
 
-local function horizontal(y)
+local function hresize(y)
         return dsp.window.resize { x = 0, y = y, relative = true }
+end
+
+---- MISC ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local function focus(scope)
+        return function(dir) return dsp.focus { [scope] = dir } end
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local M = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-M.resize = { vert = vertical, hor = horizontal }
-setmetatable(M, {
+M.resize = { vresize = vresize, hresize = hresize }
+M.misc   = { focus = focus }
+setmetatable (M, {
         __call = function(self)
-                for _, group in pairs(self) do
-                        if type(group) == "table" then
-                                for key, value in pairs(group) do
-                                        rawset(_G, key, value)
+                for _, group in pairs (self) do
+                        if type (group) == "table" then
+                                for key, value in pairs (group) do
+                                        rawset (_G, key, value)
                                 end
                         end
                 end

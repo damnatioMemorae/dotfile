@@ -1,4 +1,4 @@
-; extends
+;extends
 
 [
         (arguments)
@@ -14,6 +14,7 @@
         (repeat_statement)
         (table_constructor)
         (while_statement)
+        (expression_list)
         (return_statement (_))
         (function_call
                 name: (method_index_expression

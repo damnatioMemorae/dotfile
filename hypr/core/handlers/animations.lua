@@ -1,16 +1,16 @@
 local function makeCurve(curves)
-        if type(curves) == "table" then
-                for _, curve in ipairs(curves) do
-                        hl.curve(curve[1], curve[2])
+        if type (curves) == "table" then
+                for _, curve in ipairs (curves) do
+                        hl.curve (curve[1], curve[2])
                 end
                 return
         end
 
-        hl.curve(curves)
+        hl.curve (curves)
 end
 
 local function makeAnim(animations)
-        for _, animation in ipairs(animations) do
+        for _, animation in ipairs (animations) do
                 hl.animation {
                         leaf    = animation[1] or nil,
                         enabled = animation[2] or nil,
@@ -25,6 +25,6 @@ return function(spec)
         local animations = spec.animations
         local curves     = spec.curves
 
-        makeCurve(curves)
-        makeAnim(animations)
+        makeCurve (curves)
+        makeAnim (animations)
 end

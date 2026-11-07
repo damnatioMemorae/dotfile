@@ -1,3 +1,6 @@
+local sig   = require "functions.signature".getSignatureChunks
+local icons = require "plugins.real-icons".makeIcon
+
 local o    = vim.o
 local bo   = vim.bo
 local fn   = vim.fn
@@ -5,65 +8,65 @@ local api  = vim.api
 local diag = vim.diagnostic
 local iter = vim.iter
 
-local icons = require "utils.icons".makeIcon "real-icons"
-
 local function macro()
-        local rec  = fn.reg_recording()
-        local icon = icons "bin" "extension"
-        return { rec ~= "" and (icon[1] .. " ") or "", group = icon[2] }
+        local rec  = fn.reg_recording ()
+        local icon = icons "exe" "extension"
+        return { rec ~= "" and (icon[1].." ") or "", group = icon[2] }
 end
 local function path(props)
-        local relhead = fn.fnamemodify(api.nvim_buf_get_name(props.buf), ":~:.:h")
-        local arrow   = " " .. Icon.Arrows.rightBig .. " "
-        local parts   = vim.split(relhead, "/")
+        local relhead = fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":~:.:h")
+        local arrow   = " "..Icon.Arrows.rightBig.." "
+        local parts   = vim.split (relhead, "/")
         local icon    = icons "general" "directory"
-        return iter(parts)
-            :enumerate()
-            :map(function(i, item)
-                    return {
+        return iter (parts)
+            :enumerate ()
+            :map (function(i, item)
+                    return { ---@diagnostic disable-line: missing-return-value
                             { icon[1],                     group = icon[2] },
-                            { " " .. item,                 group = "Comment" },
-                            { i < #parts and arrow or " ", group = "Comment" },
-                    }
+                            { " "..item,                   group = "Comment" },
+                            { i < #parts and arrow or " ", group = "Comment" } }
             end)
-            :totable()
+            :totable ()
 end
 local function diagnostics(props)
         local counts = { error = 0, warn = 0, hint = 0 }
-        iter(diag.get(props.buf)):map(function(diagnostic)
-                match(diagnostic.severity) {
+        iter (diag.get (props.buf)):map (function(_) ---@param _ vim.Diagnostic
+                return case (_.severity) {
                         [1] = function() counts.error = counts.error + 1 end,
                         [2] = function() counts.warn = counts.warn + 1 end,
-                        [4] = function() counts.hint = counts.hint + 1 end,
-                }
+                        [4] = function() counts.hint = counts.hint + 1 end }
         end)
-        return {
-                { counts.error .. " ", group = "DiagnosticSignError" },
-                { counts.warn .. " ",  group = "DiagnosticSignWarn" },
-                { counts.hint .. " ",  group = "DiagnosticSignHint" },
-        }
+        return vim.g.submode == "" and {
+                { "[",               group = "Comment" },
+                { counts.error.." ", group = "DiagnosticSignError" },
+                { counts.warn.." ",  group = "DiagnosticSignWarn" },
+                { counts.hint,       group = "DiagnosticSignHint" },
+                { "] ",              group = "Comment" },
+        } or {
+                { "[",           group = "Comment" },
+                { vim.g.submode, group = "OkMsg" },
+                { "] ",          group = "Comment" } }
 end
 local function ftName(props)
-        local filename = { { fn.fnamemodify(api.nvim_buf_get_name(props.buf), ":t:r"), group = "Comment" } }
+        local filename = { { fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":t:r"), group = "Comment" } }
         local modified = bo[props.buf].modified and { { "*", group = "Special" } }
-        return vim.list_extend(filename, modified or {})
+        return vim.list_extend (filename, modified or {})
 end
 local function ftType(props)
-        local filetype = fn.fnamemodify(api.nvim_buf_get_name(props.buf), ":e")
-        local icon     = icons(filetype) "extension"
-        return { icon[1] .. " ", group = icon[2] }
+        local filetype = fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":e")
+        local icon     = icons (filetype) "extension"
+        return { icon[1].." ", group = icon[2] }
 end
 local function render(props)
         return {
                 { " " },
-                { require "functions.signature".getSignatureChunks() },
-                { macro() },
-                { path(props) },
-                { diagnostics(props) },
-                { ftType(props) },
-                { ftName(props) },
-                { " " },
-        }
+                { sig () },
+                { macro () },
+                { path (props) },
+                { diagnostics (props) },
+                { ftType (props) },
+                { ftName (props) },
+                { " " } }
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -75,7 +78,8 @@ return {
                 o.statusline = " "
         end,
         opts  = {
-                debounce_threshold = 0,
+                render             = render,
+                debounce_threshold = { rising = 1, falling = 1 },
                 hide               = { only_win = false },
                 window             = {
                         padding = 0,
@@ -89,6 +93,5 @@ return {
                                 InclineNormalNC = { default = true, group = "PmenuDoc" },
                         },
                 },
-                render             = render,
         },
 }

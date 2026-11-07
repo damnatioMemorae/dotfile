@@ -30,9 +30,6 @@ local window_rules = {
                 match     = { class = "feh" },
                 float     = true,
                 center    = true,
-                workspace = tostring(function()
-                        return hl.get_active_workspace()
-                end),
         },
         { -- BLUEMAN
                 match  = { class = "blueman-manager" },
@@ -59,8 +56,8 @@ local window_rules = {
                 size   = { "monitor_w * 0.5", "monitor_h * 0.5" },
         },
 }
-for _, rule in ipairs(window_rules) do
-        hl.window_rule(rule)
+for _, rule in ipairs (window_rules) do
+        hl.window_rule (rule)
 end
 
 hl.window_rule { float = true, size = "960 540", pin = true, group = "deny", match = { class = "org.pulseaudio.pavucontrol" } }
@@ -79,8 +76,8 @@ local workspace_rules = {
         { workspace = "special:magic", gaps_out = 10 },
         { workspace = "special:magic", gaps_in = 0 },
 }
-for _, rule in ipairs(workspace_rules) do
-        hl.workspace_rule(rule)
+for _, rule in ipairs (workspace_rules) do
+        hl.workspace_rule (rule)
 end
 
 local layer_rules = {
@@ -93,6 +90,6 @@ local layer_rules = {
         { match = { namespace = "hyprpicker" },                 animation = "fade in" },
         { match = { namespace = "awww-daemon|selection" },      no_anim = true },
 }
-for _, rule in ipairs(layer_rules) do
-        hl.layer_rule(rule)
+for _, rule in ipairs (layer_rules) do
+        hl.layer_rule (rule)
 end

@@ -1,17 +1,23 @@
+local T = require "utils.luq".Applicators.thunk
+
 local function move(mode)
-        return function(direction) return function() return require "mini.move"["move_" .. mode](direction) end end
+        return function(direction)
+                return require "mini.move"["move_"..mode] (direction)
+        end
 end
 
-return {
-        "nvim-mini/mini.move",
-        version = false,
-        keys    = {
-                { "<M-down>",  move "line" "down" },
-                { "<M-up>",    move "line" "up" },
-                { "<M-left>",  move "selection" "left",  mode = "x" },
-                { "<M-down>",  move "selection" "down",  mode = "x" },
-                { "<M-up>",    move "selection" "up",    mode = "x" },
-                { "<M-right>", move "selection" "right", mode = "x" },
-        },
-        opts    = { options = { reindent_linewise = true } },
-}
+local l = T (move "line")
+local s = T (move "selection")
+kmq { "<CR>", "<Nop>" }
+submode { "n", "x" } "<C-m>" "move" {
+        { { "<C-k>", "<up>" },    l "up" },
+        { { "<C-j>", "<down>" },  l "down" },
+        { { "<C-h>", "<left>" },  l "left" },
+        { { "<C-l>", "<right>" }, l "right" },
+        { { "<C-k>", "<up>" },    s "up",    mode = "x" },
+        { { "<C-j>", "<down>" },  s "down",  mode = "x" },
+        { { "<C-h>", "<left>" },  s "left",  mode = "x" },
+        { { "<C-l>", "<right>" }, s "right", mode = "x" } }
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+return { "nvim-mini/mini.move", version = false }

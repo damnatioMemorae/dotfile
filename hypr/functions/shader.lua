@@ -5,7 +5,7 @@ local M = {}
 ---@param shader string
 function M.toggle(shader)
         local current_shader = hl.get_config "decoration.screen_shader"
-        shader               = "~/.config/hypr/shaders/" .. shader
+        shader               = "~/.config/hypr/shaders/"..shader
 
         if current_shader == "" then
                 hl.config { decoration = { screen_shader = shader } }

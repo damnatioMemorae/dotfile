@@ -79,7 +79,7 @@ config.decoration = {
         screen_shader      = "",
         shadow             = {
                 enabled = false,
-                range   = -2,
+                -- range   = -2,
                 sharp   = true,
         },
         blur               = {
@@ -111,7 +111,7 @@ config.misc       = {
         initial_workspace_tracking     = 2,
         layers_hog_keyboard_focus      = true,
         splash_font_family             = "Monocwraft",
-        swallow_regex                  = "^(kitty|ghostty|firefox|librewolf|discord|Alacritty)$",
+        -- swallow_regex                  = "^(kitty|ghostty|firefox|librewolf|discord|Alacritty)$",
         vrr                            = 0,
         on_focus_under_fullscreen      = false,
         close_special_on_empty         = true,
@@ -150,7 +150,7 @@ config.scrolling  = {
 }
 ---@type HL.Plugin
 config.plugin     = {
-        hy3             = {
+        hy3             = hl.plugin.hy3 and {
                 node_collapse_policy = 1,
                 group_inset          = 10,
                 tab_first_window     = false,
@@ -164,24 +164,28 @@ config.plugin     = {
                         text_height  = 10,
                         text_padding = 0,
                         colors       = {
-                                active        = colors.crust,
-                                active_text   = colors.text,
-                                active_border = colors.crust,
+                                active        = colors.surface0,
+                                -- active_text   = colors.text,
+                                active_text   = colors.surface0,
+                                active_border = colors.surface0,
 
-                                focused        = colors.crust,
-                                focused_text   = colors.surface2,
-                                focused_border = colors.crust,
+                                focused        = colors.surface0,
+                                -- focused_text   = colors.surface2,
+                                focused_text   = colors.surface0,
+                                focused_border = colors.surface0,
 
-                                inactive        = colors.base,
-                                inactive_text   = colors.surface2,
-                                inactive_border = colors.base,
+                                inactive        = colors.crust,
+                                -- inactive_text   = colors.surface2,
+                                inactive_text   = colors.crust,
+                                inactive_border = colors.crust,
 
                                 urgent        = colors.red,
                                 urgent_text   = colors.crust,
                                 urgent_border = colors.red,
 
                                 locked        = colors.surface0,
-                                locked_text   = colors.text,
+                                -- locked_text   = colors.text,
+                                locked_text   = colors.surface0,
                                 locked_border = colors.surface0,
                         },
                 },
@@ -226,5 +230,5 @@ config.plugin     = {
 }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-hl.config(config)
+hl.config (config)
 hl.plugin.dynamic_cursors.shape_rule { shape = "text", mode = "tilt" }

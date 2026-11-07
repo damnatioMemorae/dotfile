@@ -10,7 +10,7 @@ local envs = {
         { "TERMINAL",                            "ghostty" },
         -- { "TERMINAL",                            "kitty" },
         { "BROWSER",                             "librewolf" },
-        { "SCRIPTS",                             HOME .. "/.local/bin" },
+        { "SCRIPTS",                             HOME.."/.local/bin" },
 
         ---- NVIDIA ------------------------------------------------------------------------------------------------------------------------
 
@@ -32,21 +32,21 @@ local envs = {
 
         ---- XDG ENV VARS ------------------------------------------------------------------------------------------------------------------
 
-        { "XDG_STATE_HOME",                      HOME .. "/.local/state" },
-        { "XDG_DATA_HOME",                       HOME .. "/.local/share" },
-        { "XDG_CONFIG_HOME",                     HOME .. "/.config" },
-        { "XDG_CACHE_HOME",                      HOME .. "/.cache" },
+        { "XDG_STATE_HOME",                      HOME.."/.local/state" },
+        { "XDG_DATA_HOME",                       HOME.."/.local/share" },
+        { "XDG_CONFIG_HOME",                     HOME.."/.config" },
+        { "XDG_CACHE_HOME",                      HOME.."/.cache" },
 
-        { "XDG_DESKTOP_HOME",                    HOME .. "/Desktop" },
-        { "XDG_DOCUMENTS_HOME",                  HOME .. "/Documents" },
-        { "XDG_DOWNLOAD_HOME",                   HOME .. "/Downloads" },
+        { "XDG_DESKTOP_HOME",                    HOME.."/Desktop" },
+        { "XDG_DOCUMENTS_HOME",                  HOME.."/Documents" },
+        { "XDG_DOWNLOAD_HOME",                   HOME.."/Downloads" },
 
-        { "XDG_MUSIC_HOME",                      HOME .. "/Music" },
-        { "XDG_PICTURES_HOME",                   HOME .. "/Pictures" },
-        { "XDG_SCREENSHOTS_HOME",                HOME .. "/Screenshots" },
-        { "XDG_TEMPLATES_HOME",                  HOME .. "/Templates" },
-        { "XDG_VIDEOS_HOME",                     HOME .. "/Videos" },
+        { "XDG_MUSIC_HOME",                      HOME.."/Music" },
+        { "XDG_PICTURES_HOME",                   HOME.."/Pictures" },
+        { "XDG_SCREENSHOTS_HOME",                HOME.."/Screenshots" },
+        { "XDG_TEMPLATES_HOME",                  HOME.."/Templates" },
+        { "XDG_VIDEOS_HOME",                     HOME.."/Videos" },
 }
-for _, env in ipairs(envs) do
-        return hl.env(env[1], env[2])
+for _, env in ipairs (envs) do
+        return hl.env (env[1], env[2])
 end

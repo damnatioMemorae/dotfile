@@ -14,7 +14,7 @@ local function zoom(offset)
                 else
                         current = ZOOM_TOGGLE_FACTOR
                 end
-                current = math.max(MIN_ZOOM, math.min(MAX_ZOOM, current))
+                current = math.max (MIN_ZOOM, math.min (MAX_ZOOM, current))
                 hl.config { cursor = { zoom_factor = current } }
         end
 end

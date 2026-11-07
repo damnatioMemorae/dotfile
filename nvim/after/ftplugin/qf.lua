@@ -3,7 +3,10 @@ local g     = vim.g
 local fn    = vim.fn
 local api   = vim.api
 local cmd   = vim.cmd
+local iter  = vim.iter
 local opt_l = vim.opt_local
+
+local T = require "utils.luq".Applicators.thunk
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -13,25 +16,30 @@ opt_l.number         = false
 opt_l.buflisted      = false
 opt_l.relativenumber = false
 
-local height = function(percentage) return math.floor(o.lines * percentage * 0.01) end
-cmd("resize " .. height(30))
+local height = function(perc) return math.floor (o.lines * perc * 0.01) end
+cmd ("resize "..height (30))
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local toggle = function(_) g.quickfix_mode = _ end
+iter (api.nvim_list_wins ()):each (function(win)
+        local info = fn.getwininfo (win)[1]
+        case (1) {
+                [info.quickfix] = T (toggle) "c",
+                [info.loclist]  = T (toggle) "l",
+        }
+end)
 
-local function findListWindow()
-        for _, win in ipairs(api.nvim_list_wins()) do
-                local info = fn.getwininfo(win)[1]
-                match(1) {
-                        [info.quickfix] = function()
-                                g.quickfix_mode = "c"
-                                return win, "qf"
-                        end,
-                        [info.loclist]  = function()
-                                g.quickfix_mode = "l"
-                                return win, "ll"
-                        end,
-                }
-        end
-        return nil
+local jump = function(dir)
+        pcmd ("l"..dir) ("c"..dir)
+        cmd "normal! zv"
+        cmd "wincmd p"
 end
-findListWindow()
+
+bkmq { "dd", function()
+        local items = fn.getqflist ()
+        local idx   = fn.line "."
+        table.remove (items, idx)
+        fn.setqflist (items, "r")
+end }
+bkmq { "qq", T (jump) "first", desc = "List 1st", ft = "qf" }
+bkmq { "Q", T (jump) "last", desc = "List last", ft = "qf" }
+bkmq { "D", pcmd (g.quickfix_mode.."expr []"), desc = "List clear" }

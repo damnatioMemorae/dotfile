@@ -1,11 +1,8 @@
-linq
-"TinyInlineDiagnosticVirtualText"
-    { "Error", "DiagnosticVirtualTextError" }
+hlq "TinyInlineDiagnosticVirtualText"
+{ "Error", "DiagnosticVirtualTextError" }
     { "Warn", "DiagnosticVirtualTextWarn" }
     { "Info", "DiagnosticVirtualTextInfo" }
     { "Hint", "DiagnosticVirtualTextHint" }
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 return {
         "rachartier/tiny-inline-diagnostic.nvim",
@@ -44,7 +41,7 @@ return {
                 },
         },
         config   = function(_, opts)
-                require "tiny-inline-diagnostic".setup(opts)
+                require "tiny-inline-diagnostic".setup (opts)
                 vim.diagnostic.config { virtual_text = false }
         end,
 }

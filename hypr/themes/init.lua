@@ -12,8 +12,8 @@ local cmds = {
         "gsettings set org.gnome.desktop.interface font-antialiasing   'rgba'",
         "gsettings set org.gnome.desktop.interface font-hinting        'full'",
 }
-for _, cmd in ipairs(cmds) do
-        hl.exec_cmd(cmd)
+for _, cmd in ipairs (cmds) do
+        hl.exec_cmd (cmd)
 end
 
 local M = {}
@@ -51,21 +51,21 @@ M.Colors = {
 }
 
 M.Groups = {
-        BodrerActive   = rgb(M.Colors.text),
-        BodrerInactive = rgb(M.Colors.text),
+        BodrerActive   = rgb (M.Colors.text),
+        BodrerInactive = rgb (M.Colors.text),
 
-        groupBodrerActive         = rgb(M.Colors.base),
-        groupBodrerInactive       = rgb(M.Colors.crust),
-        groupBodrerActiveLocked   = rgb(M.Colors.text),
-        groupBodrerInactiveLocked = rgb(M.Colors.text),
+        groupBodrerActive         = rgb (M.Colors.base),
+        groupBodrerInactive       = rgb (M.Colors.crust),
+        groupBodrerActiveLocked   = rgb (M.Colors.text),
+        groupBodrerInactiveLocked = rgb (M.Colors.text),
 
-        groupBarActive       = rgb(M.Colors.base),
-        groupBarActiveText   = rgb(M.Colors.subtext0),
-        groupBarActiveLocked = rgb(M.Colors.red),
+        groupBarActive       = rgb (M.Colors.base),
+        groupBarActiveText   = rgb (M.Colors.subtext0),
+        groupBarActiveLocked = rgb (M.Colors.red),
 
-        groupBarInactive       = rgb(M.Colors.crust),
-        groupBarInactiveText   = rgb(M.Colors.surface2),
-        groupBarInactiveLocked = rgb(M.Colors.crust),
+        groupBarInactive       = rgb (M.Colors.crust),
+        groupBarInactiveText   = rgb (M.Colors.surface2),
+        groupBarInactiveLocked = rgb (M.Colors.crust),
 }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

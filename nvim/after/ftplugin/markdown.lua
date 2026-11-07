@@ -1,49 +1,50 @@
 local opt_l = vim.opt_local
 
+local T = require "utils.luq".Applicators.thunk
+
 local function md(_)
         return function(__)
-                return function() return require "functions.md-tools"[_](__) end
+                return require "functions.md-tools"[_] (__)
         end
 end
 ---- OPTIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 opt_l.shiftwidth     = 8
 opt_l.tabstop        = 8
-opt_l.commentstring  = "<!-- %s -->" -- add spaces
+opt_l.commentstring  = "<!-- %s -->"
 opt_l.number         = false
 opt_l.relativenumber = false
 opt_l.signcolumn     = "no"
 opt_l.colorcolumn    = ""
 opt_l.statuscolumn   = ""
 
--- so two trailing spaces are highlighted, but not a single trailing space
 opt_l.listchars:remove "trail"
 opt_l.listchars:append { multispace = "·" }
 opt_l.conceallevel  = 2
 opt_l.concealcursor = "n"
 
 -- hard-wrap when typing beyond `textwidth`
-vim.schedule(function() opt_l.formatoptions:append "t" end)
+vim.schedule (function() opt_l.formatoptions:append "t" end)
 
 ---- ABBREVIATIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-abbr "->" "→"
+abbr "→" "->"
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-bufq { "<leader>cu", md "addTitleToUrl" (), desc = "Add title to URL" }
+bkmq { "<leader>cu", md "addTitleToUrl", desc = "Add title to URL" }
 
-bufq { "o", md "autoBullet" "o", desc = "Auto-bullet o" }
-bufq { "O", md "autoBullet" "O", desc = "Auto-bullet O" }
-bufq { "<CR>", md "autoBullet" "<CR>", mode = "i", desc = "Auto-bullet <CR>" }
+bkmq { "o", T (md "autoBullet") "o", desc = "Auto-bullet o" }
+bkmq { "O", T (md "autoBullet") "O", desc = "Auto-bullet O" }
+bkmq { "<CR>", T (md "autoBullet") "<CR>", mode = "i", desc = "Auto-bullet <CR>" }
 
--- bufq { "<C-Down>", "]]", desc = "Next heading", remap = true, silent = true }
--- bufq { "<C-Up>", "[[", desc = "Prev heading", remap = true, silent = true }
+-- bkmq { "<C-Down>", "]]", desc = "Next heading", remap = true, silent = true }
+-- bkmq { "<C-Up>", "[[", desc = "Prev heading", remap = true, silent = true }
 
-local mode = { "n", "x", "i" }
-bufq { "<M-t>", md "cycle" "list", desc = "Cyclelist types", mode = mode }
-bufq { "<C-a>", md "cycle" "task", desc = "Cycle  task states", mode = mode }
-bufq { "<M-u>", md "wrap" "link", desc = "Link", mode = mode }
-bufq { "<M-s>", md "wrap" "**", desc = "Bold", mode = mode }
-bufq { "<M-i>", md "wrap" "_", desc = "Italic", mode = mode }
-bufq { "<M-e>", md "wrap" "`", desc = "Inline code", mode = mode }
+local nxi = { "n", "x", "i" }
+bkmq { "<M-t>", T (md "cycle") "list", desc = "Cyclelist types", mode = nxi }
+bkmq { "<C-a>", T (md "cycle") "task", desc = "Cycle  task states", mode = nxi }
+bkmq { "<M-u>", T (md "wrap") "link", desc = "Link", mode = nxi }
+bkmq { "<M-s>", T (md "wrap") "**", desc = "Bold", mode = nxi }
+bkmq { "<M-i>", T (md "wrap") "_", desc = "Italic", mode = nxi }
+bkmq { "<M-e>", T (md "wrap") "`", desc = "Inline code", mode = nxi }
