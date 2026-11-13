@@ -46,7 +46,8 @@ local T = thunk
 
 local app = run ""
 kmq -- APPS
-{ "<D-b>", app "librewolf" }
+{ "<D-t>", app "swaync-client -t" }
+    { "<D-b>", app "librewolf" }
     { "<D-Return>", app "ghostty" }
 
 local player = run "playerctl"
@@ -68,7 +69,7 @@ kmq -- LUA
     { "F5", lua "brightnesscontrol" "set 5 -", { locked = true, repeating = true } }
     { "F7", lua "screenshot" "s flameshot", { locked = true } }
     { "<M-F7>", lua "screenshot" "a", { locked = true } }
-    { "F8", lua "screenshot" "tx", { locked = true } }
+    { "F8", run "$HOME/.local/share/bin/screenshot" "tx", { locked = true } }
     { "F11", lua "recorder" "s", { locked = true } }
     { "<M-F11>", lua "recorder" "sa", { locked = true } }
     { "Print", lua "screenshot" "m" }
@@ -88,7 +89,6 @@ kmq -- ROFI
     { "<D-w>", rofi (path.."awwwallselect") }
     { "<D-S-w>", rofi (path.."wifimenu -o i") }
     { "<D-S-t>", rofi (path.."themeselect") }
-    { "<D-t>", rofi (path.."swaync-client -t") }
 
 kmq -- SPECIAL WORKSPACE
 { "<D-Space>", dsp.workspace.toggle_special "magic" }

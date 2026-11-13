@@ -76,7 +76,7 @@ keybind = unconsumed:ctrl+shift+alt+c=copy_to_clipboard
 
 custom-shader-animation    = true
 
-custom-shader              = ~/.config/ghostty/shaders/cursor/boo-cursor.glsl
+# custom-shader              = ~/.config/ghostty/shaders/cursor/boo-cursor.glsl
 # custom-shader              = ~/.config/ghostty/shaders/cursor/tinkle-cursor.glsl
 
 # custom-shader              = ~/.config/ghostty/shaders/textbook.glsl
