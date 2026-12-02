@@ -20,4 +20,11 @@
             "kmq",
                 ],
         },
+    "diagnostics.disable": [
+        "trailing-space",
+        "unused-function",
+        "lowercase-global",
+        "spell-check",
+        "undefined-global"
+    ],
 }

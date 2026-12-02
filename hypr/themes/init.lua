@@ -16,9 +16,8 @@ for _, cmd in ipairs (cmds) do
         hl.exec_cmd (cmd)
 end
 
-local M = {}
+local M  = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 M.Colors = {
         ivory     = "#dce0e8",
         spark     = "#add8e6",
@@ -49,24 +48,19 @@ M.Colors = {
         mantle    = "#14141f",
         crust     = "#0e0e16",
 }
-
 M.Groups = {
-        BodrerActive   = rgb (M.Colors.text),
-        BodrerInactive = rgb (M.Colors.text),
-
+        BodrerActive              = rgb (M.Colors.text),
+        BodrerInactive            = rgb (M.Colors.text),
         groupBodrerActive         = rgb (M.Colors.base),
         groupBodrerInactive       = rgb (M.Colors.crust),
         groupBodrerActiveLocked   = rgb (M.Colors.text),
         groupBodrerInactiveLocked = rgb (M.Colors.text),
-
-        groupBarActive       = rgb (M.Colors.base),
-        groupBarActiveText   = rgb (M.Colors.subtext0),
-        groupBarActiveLocked = rgb (M.Colors.red),
-
-        groupBarInactive       = rgb (M.Colors.crust),
-        groupBarInactiveText   = rgb (M.Colors.surface2),
-        groupBarInactiveLocked = rgb (M.Colors.crust),
+        groupBarActive            = rgb (M.Colors.base),
+        groupBarActiveText        = rgb (M.Colors.subtext0),
+        groupBarActiveLocked      = rgb (M.Colors.red),
+        groupBarInactive          = rgb (M.Colors.crust),
+        groupBarInactiveText      = rgb (M.Colors.surface2),
+        groupBarInactiveLocked    = rgb (M.Colors.crust),
 }
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return M

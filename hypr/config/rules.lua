@@ -72,7 +72,7 @@ hl.window_rule { no_blur = true, match = { float = false } }
 -- render_unfocused on, match:class kitty-bg
 
 local workspace_rules = {
-        { workspace = "special:magic", layout = "scrolling" },
+        -- { workspace = "special:magic", layout = "scrolling" },
         { workspace = "special:magic", gaps_out = 10 },
         { workspace = "special:magic", gaps_in = 0 },
 }

@@ -5,23 +5,20 @@ local envs = {
         { "XCURSOR_THEME",                       "catppuccin-mocha-red" },
         { "HYPRCURSOR_SIZE",                     "20" },
         { "HYPRCURSOR_THEME",                    "catppuccin-mocha-red" },
-
         { "EIDITOR",                             "nvim" },
         { "TERMINAL",                            "ghostty" },
         -- { "TERMINAL",                            "kitty" },
         { "BROWSER",                             "librewolf" },
         { "SCRIPTS",                             HOME.."/.local/bin" },
 
-        ---- NVIDIA ------------------------------------------------------------------------------------------------------------------------
-
+        ---- NVIDIA ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         { "LIBVA_DRIVER_NAME",                   "nvidia" },
         { "__GLX_VENDOR_LIBRARY_NAME",           "nvidia" },
         { "__GL_VRR_ALLOWED",                    "1" },
         { "WLR_NO_HARDWARE_CURSORS",             "1" },
         { "WLR_DRM_NO_ATOMIC",                   "1" },
 
-        ---- DESKTOP -----------------------------------------------------------------------------------------------------------------------
-
+        ---- DESKTOP -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
         { "GTK_USE_PORTAL",                      "1" },
         { "GDK_DEBUG",                           "portals" },
         { "XDG_CURRENT_DESKTOP",                 "Hyprland" },
@@ -34,17 +31,14 @@ local envs = {
         { "MOZ_ENABLE_WAYLAND",                  "1" },
         { "GDK_SCALE",                           "1" },
 
-        ---- XDG ENV VARS ------------------------------------------------------------------------------------------------------------------
-
+        ---- XDG ENV VARS ------------------------------------------------------------------------------------------------------------------------------------------------------------------
         { "XDG_STATE_HOME",                      HOME.."/.local/state" },
         { "XDG_DATA_HOME",                       HOME.."/.local/share" },
         { "XDG_CONFIG_HOME",                     HOME.."/.config" },
         { "XDG_CACHE_HOME",                      HOME.."/.cache" },
-
         { "XDG_DESKTOP_HOME",                    HOME.."/Desktop" },
         { "XDG_DOCUMENTS_HOME",                  HOME.."/Documents" },
         { "XDG_DOWNLOAD_HOME",                   HOME.."/Downloads" },
-
         { "XDG_MUSIC_HOME",                      HOME.."/Music" },
         { "XDG_PICTURES_HOME",                   HOME.."/Pictures" },
         { "XDG_SCREENSHOTS_HOME",                HOME.."/Screenshots" },
